@@ -1,0 +1,58 @@
+# Unica puerta de entrada desde internet (80 y 443). Saca solo el certificado de let's encrypt
+# para cada nombre y lo renueva. PUBLIC_HOST viene del .env, por ejemplo 1-2-3-4.sslip.io
+# (sslip.io resuelve a la ip que lleva en el nombre, asi no hace falta comprar un dominio)
+
+{$PUBLIC_HOST} {
+	encode zstd gzip
+
+	# el generador de rutas de la catedra avisa por aca cuando termina de planificar.
+	# va directo a logistica, que valida la firma con WEBHOOK_CLIENT_SECRET
+	handle /api/webhook* {
+		reverse_proxy logistica-service:8083
+	}
+
+	# como va el deploy automatico (lo escribe infra/aws/autodeploy.sh)
+	handle /deploy {
+		root * /srv/deploy-estado
+		rewrite * /estado.txt
+		header Content-Type "text/plain; charset=utf-8"
+		file_server
+	}
+
+	# bajar y subir servicios para probar los flujos donde se cae uno (infra/aws/servicios-web.py,
+	# corre en la ec2 fuera de docker porque usa docker compose)
+	handle /servicios* {
+		reverse_proxy host.docker.internal:9300
+	}
+
+	# el actuator del webclient no se publica: health y metricas se miran adentro (prometheus/grafana)
+	handle /actuator* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy webclient-service:8084
+	}
+}
+
+grafana.{$PUBLIC_HOST} {
+	encode zstd gzip
+	reverse_proxy grafana:3000
+}
+
+# la api por el gateway (/<servicio>/...), para lo que no tiene pantalla en la web: la app del
+# chofer (iniciar ruta, ubicacion, finalizar) se prueba desde postman con el token del login
+api.{$PUBLIC_HOST} {
+	encode zstd gzip
+
+	# health y metricas de cualquier servicio quedan adentro, igual que en el webclient, y los
+	# tokens de servicio son solo para la red interna (webclient, n8n)
+	@interno path */actuator* /auth-service/auth/service*
+	handle @interno {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy gateway-service:8090
+	}
+}

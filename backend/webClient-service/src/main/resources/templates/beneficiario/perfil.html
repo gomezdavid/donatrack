@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/beneficiario :: layout('Mis Datos', 'perfil', ~{::main}, false)}">
+<main class="dashboard-content">
+    <h1 class="dashboard-welcome">Mis datos</h1>
+    <p class="dashboard-subtitle">Los datos de tu entidad y cómo te avisamos de las donaciones</p>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="card-panel" th:if="${beneficiario != null}" style="max-width: 800px; gap: 1.5rem;">
+        <div style="border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--foreground);" th:text="${beneficiario.razon()}">Entidad</h2>
+            <span class="status-tag tag-en-linea" style="margin-top: 0.5rem;" th:if="${beneficiario.tipoEntidad() != null}"
+                  th:text="${#strings.capitalize(#strings.toLowerCase(beneficiario.tipoEntidad()))}">Escuela</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; font-size: 0.9375rem;">
+            <div th:if="${beneficiario.usuario() != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Usuario</span>
+                <strong th:text="${beneficiario.usuario().username()}">-</strong>
+            </div>
+            <div th:if="${beneficiario.direccion() != null and beneficiario.direccion().direccion() != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Dirección</span>
+                <strong th:text="${beneficiario.direccion().direccion()}">-</strong>
+            </div>
+            <div>
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Código de entidad</span>
+                <strong th:text="${'#' + beneficiario.id()}">#1</strong>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/contactos :: contactos(${destinatario}, ${mediosDisponibles}, ${contactosBase})}"></div>
+
+    <div th:replace="~{fragments/cuenta :: contrasena('/beneficiario/perfil')}"></div>
+</main>
+</html>

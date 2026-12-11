@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: incentivos-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    # los mismos valores locales que el rabbit del docker-compose (ya no es guest/guest)
+    username: ${SPRING_RABBITMQ_USERNAME:donatrack}
+    password: ${SPRING_RABBITMQ_PASSWORD:donatrack-local-rabbit-password}
+    listener:
+      simple:
+        default-requeue-rejected: false
+    # el relay del outbox marca un evento como enviado solo si rabbit lo confirma y alguna cola lo recibio
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    # si rabbit no contesta no queremos tener el lote bloqueado el minuto que espera por defecto
+    connection-timeout: 5s
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:incentivos}?createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: ${SHOW_SQL:false}
+server:
+  port: 8082
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      entrega-realizada: logistica.entrega-realizada
+      # con la que el relay del outbox publica los avisos para notificaciones
+      notificacion: incentivos.notificacion
+    queues:
+      entrega-realizada: incentivos.entrega-realizada.queue
+  # outbox de notificaciones (ver documentacion/outbox.md)
+  outbox:
+    intervalo-ms: ${OUTBOX_INTERVALO_MS:2000}
+    tamano-lote: ${OUTBOX_TAMANO_LOTE:100}
+    max-intentos: ${OUTBOX_MAX_INTENTOS:20}
+    espera-base-ms: 2000
+    espera-maxima-ms: 300000
+    timeout-confirmacion-ms: 5000
+    dias-retencion: 7
+admins:
+  destinatario-ids: ${ADMIN_DESTINATARIO_IDS:}
+# webhook del workflow de n8n que publica las insignias. /webhook/ es la url del workflow
+# publicado; para depurar con el editor escuchando se usa /webhook-test/ via N8N_WEBHOOK_URL
+n8n:
+  webhook-url: ${N8N_WEBHOOK_URL:http://localhost:5678/webhook/insignia}
+
+# registro en eureka (bonus entrega 6). Apagado por defecto; en docker se prende con EUREKA_ENABLED=true.
+# Solo se anota para que el gateway lo encuentre: entre servicios se siguen usando las urls fijas
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    fetch-registry: false
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP:false}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

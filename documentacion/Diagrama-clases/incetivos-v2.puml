@@ -1,0 +1,165 @@
+@startuml
+
+rectangle "Sistema Incentivos" {
+
+class SubDonacion {
+    - id : Long
+    - fecha : LocalDateTime
+    - cantidad : Integer
+    - categoria : String
+    - estado : EstadoDonacion
+    - beneficiarioAsignadoId : Long
+}
+
+class Donante {
+    - id : Long
+    - nombre : String
+    - apellido : String
+    - contacto : Contacto
+    - donaciones : List<SubDonacion>
+    - metricas : MetricasDonacion
+    - insignias : List<Insignia>
+    - progresos : List<ProgresoCategoria>
+    - categoriaActualIdx : Integer
+}
+
+class MetricasDonacion {
+    - historialDonaciones : Set<Long>
+    - organizacionesAyudadas : Set<Long>
+    - donacionesPorPeriodo : Map<YearMonth, Set<Long>>
+}
+
+class Ranking {
+    - periodo : YearMonth
+    - top : List<RankingEntry>
+}
+
+class Insignia {
+    - id : Long
+    - nombre : String
+    - descripcionMision : String
+    - fechaObtenida : LocalDateTime
+}
+
+class Contacto {
+    - tipo : TipoContacto
+    - identificador : String
+}
+
+' ── Definiciones (singleton, compartidas) ──────────────────
+
+class FactoryCategorias {
+    - {static} DEFINICIONES : List<DefinicionCategoria>
+    + {static} getDefiniciones() : List<DefinicionCategoria>
+    + {static} crearProgresos() : List<ProgresoCategoria>
+}
+
+class DefinicionCategoria {
+    - nombre : String
+    - misiones : List<DefinicionMision>
+}
+
+interface DefinicionMision {
+    + getNombre() : String
+    + getDescripcion() : String
+    + getObjetivo() : Integer
+    + crearProgreso() : ProgresoMision
+}
+
+class DefinicionCompletitud {
+    - nombre : String
+    - categoriasObjetivo : Integer
+}
+
+class DefinicionHabilDonador {
+    - nombre : String
+    - cantidadObjetivo : Integer
+}
+
+class DefinicionDonacionesExitosas {
+    - nombre : String
+    - cantidadObjetivo : Integer
+}
+
+class DefinicionRacha {
+    - nombre : String
+    - mesesObjetivo : Integer
+}
+
+' ── Progresos (uno por donante) ────────────────────────────
+
+class ProgresoCategoria {
+    - definicion : DefinicionCategoria
+    - progresos : List<ProgresoMision>
+    - indiceActual : Integer
+    + getMisionActual() : ProgresoMision
+    + misionesCompletadas() : List<ProgresoMision>
+    + avanzar() : boolean
+    + terminada() : boolean
+}
+
+interface ProgresoMision {
+    + getDefinicion() : DefinicionMision
+    + registrarDonacion(sub : SubDonacion) : void
+    + progresoActual() : Integer
+    + progresoTotal() : Integer
+    + estaCompletada() : boolean
+    + getFechaCompletado() : LocalDateTime
+    + resetear() : void
+}
+
+class ProgresoCompletitud {
+    - categoriasDonadas : Set<String>
+    - fechaCompletado : LocalDateTime
+}
+
+class ProgresoHabilDonador {
+    - mejorMarca : Double
+    - fechaCompletado : LocalDateTime
+}
+
+class ProgresoDonacionesExitosas {
+    - idsEntregadas : Set<Long>
+    - fechaCompletado : LocalDateTime
+}
+
+class ProgresoRacha {
+    - mesesConDonacion : Set<YearMonth>
+    - fechaCompletado : LocalDateTime
+    + chequearVigencia() : void
+}
+
+' ── Relaciones ─────────────────────────────────────────────
+
+Donante --> "1" MetricasDonacion
+Donante --> "1" Contacto
+Donante --> "*" SubDonacion
+Donante --> "*" Insignia
+Donante --> "*" ProgresoCategoria
+
+MetricasDonacion "*" <-- Ranking
+
+FactoryCategorias --> "*" DefinicionCategoria
+DefinicionCategoria --> "*" DefinicionMision
+
+DefinicionMision <|.. DefinicionCompletitud
+DefinicionMision <|.. DefinicionHabilDonador
+DefinicionMision <|.. DefinicionDonacionesExitosas
+DefinicionMision <|.. DefinicionRacha
+
+ProgresoCategoria --> "1" DefinicionCategoria
+ProgresoCategoria --> "*" ProgresoMision
+
+ProgresoMision <|.. ProgresoCompletitud
+ProgresoMision <|.. ProgresoHabilDonador
+ProgresoMision <|.. ProgresoDonacionesExitosas
+ProgresoMision <|.. ProgresoRacha
+
+ProgresoMision --> "1" DefinicionMision
+ProgresoMision ..> SubDonacion
+
+DefinicionMision ..> ProgresoMision : crea
+
+}
+
+@enduml

@@ -1,0 +1,331 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+rectangle "Sistema Donaciones"{
+/'------------------------'/
+/'       RELACIONES       '/
+/'------------------------'/
+
+SubDonacion <--  Ranking
+Coincidencia "*" <-- Ranking
+
+
+Puntaje "*" <-- Coincidencia
+Coincidencia --> SubDonacion
+Necesidad <-- Puntaje
+
+
+AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacionInterface
+AlgoritmoPrioridad ..|> AlgoritmoAsignacionInterface
+
+AlgoritmoAsignacionInterface ..> Donante
+
+Beneficiario --> Direccion
+Direccion <-- Donante
+
+
+
+Beneficiario --> "*" Necesidad
+
+SubCategoria "*" <--> Categoria
+
+
+Donacion --> "*" SubDonacion
+SubDonacion <--> "*" Bien
+
+
+Donante --> "*" Donacion
+Donante <--> "*" SubDonacion
+
+HistorialEstadoDonacion "*" <-- SubDonacion
+
+
+SubDonacion --> SubCategoria
+
+
+Donante --> "*" Donante
+
+
+
+Usuario <-- Donante
+Usuario <-- HistorialEstadoDonacion
+Beneficiario --> Usuario
+
+
+HumanoHandler ..|> DonanteHandler
+JuridicoHandler ..|> DonanteHandler
+
+DonanteHandler ..> Donante
+
+Necesidad --> "*" Pedido
+Beneficiario --> "*" Necesidad
+
+Pedido <--> "*" SubDonacion
+Pedido --> "*" SubCategoria
+
+ImportadorCSV ..|> ImportadorInterface
+Donante <. ImportadorInterface
+
+/'------------------------'/
+/'       INTERFACES       '/
+/'------------------------'/
+
+interface AlgoritmoAsignacionInterface {
+    + calcularPuntaje(SubDonacion, Necesidad) : double
+    + filtrarNecesidades(SubDonacion, List<Necesidad>) : List<Puntaje>
+    + getTipoAlgoritmo() : TipoAlgoritmo
+}
+
+interface DonanteHandler {
+    + getTipo() : TipoDonante
+    + crear(DonanteRequestCreate, Usuario) : Donante
+    + actualizar(Donante, DonanteRequestUpdate) : void
+    + toResponse(Donante) : DonanteResponse
+}
+
+interface ImportadorInterface {
+	+ procesarDonantes(String path, int tamañoBatch, Consumer<List<Donante>> procesarBatch) : void
+    + actualizarDonante(Donante viejo, Donante nuevo) : void
+}
+
+
+/'------------------------'/
+/'    IMPLEMENTACIONES    '/
+/'------------------------'/
+
+class AlgoritmoCompatibilidadSemantica {
+	+ calcularPuntaje(SubDonacion, Necesidad) : double
+    + filtrarNecesidades(SubDonacion, List<Necesidad>) : List<Puntaje>
+    + getTipoAlgoritmo() : TipoAlgoritmo
+}
+
+class AlgoritmoPrioridad {
+	+ calcularPuntaje(SubDonacion, Necesidad) : double
+    + filtrarNecesidades(SubDonacion, List<Necesidad>) : List<Puntaje>
+    + getTipoAlgoritmo() : TipoAlgoritmo
+}
+
+enum TipoAlgoritmo {
+    COMPATIBILIDAD_SEMANTICA,
+    PRIORIDAD_SUBATENDIDOS
+}
+
+enum TipoEntidad {
+    ESCUELA,
+    COMEDOR,
+    TUTORIA
+}
+
+enum Atributo {
+    NINGUNO,
+    VENCIMIENTO,
+    USO
+}
+
+enum Unidad {
+    UNIDADES,
+    ML,
+    LT,
+    KG,
+    GR
+}
+
+enum EstadoDonacion {
+    deposito,
+    asignado,
+    listoEntrega,
+    enTranslado,
+    entregado,
+    entregaFallida,
+    vencido
+}
+
+enum EstadoUso {
+    NUEVO,
+    USADO
+}
+
+enum Rubro {
+    SALUD,
+    EDUCACION,
+    ALIMENTO
+}
+
+enum TipoDonante {
+    HUMANO,
+    JURIDICO
+}
+
+enum TipoOrganizacion {
+    GUBERNAMENTAL,
+    ONG,
+    EMPRESA,
+    INSTITUCION
+}
+
+enum EstadoNecesidad {
+    completada,
+    enProceso,
+    finalizada
+}
+
+enum Rol {
+    DONANTE,
+    BENEFICIARIO,
+    CONDUCTOR,
+    ADMINISTRADOR
+}
+
+/'------------------------'/
+/'         CLASES         '/
+/'------------------------'/
+
+class Coincidencia {
+	- subDonacion : SubDonacion
+	- ranking     : Ranking
+	- puntajes    : List<Puntaje>
+	- algoritmo   : TipoAlgoritmo
+}
+
+class Puntaje {
+	- necesidad    : Necesidad
+	- coincidencia : Coincidencia
+	- puntaje      : double
+}
+
+class Ranking {
+	- subDonacion   : SubDonacion
+	- coincidencias : List<Coincidencia>
+}
+
+class Beneficiario {
+        - tipoEntidad : TipoEntidad
+        - direccion : Direccion
+        - razonSocial : String
+        - ultimaDonacionRecibida : LocalDate
+        - usuario : Usuario
+        - cantActual : Long
+        - cantAnterior : Long
+        - necesidades : List<Necesidad>
+}
+
+class Categoria {
+    - descripcion : String
+    - atributo : Atributo
+    - subCategorias : List<SubCategoria>
+}
+
+class SubCategoria {
+        - categoria : Categoria
+        - descripcion : String
+        - unidadMinima : Unidad
+}
+
+class Bien {
+    - descripcion : String
+    - foto : String
+    - cantidad : Double
+    - pesoKg : Double
+    - volumenM3 : Double
+    - subDonacion : SubDonacion
+    - vencimiento : LocalDate
+    - estado : EstadoUso
+}
+
+class Donacion {
+    - donante : Donante
+    - representante : Donante
+    - fecha : LocalDate
+    - descripcion : String
+    - subDonaciones : List<SubDonacion>
+}
+
+class HistorialEstadoDonacion {
+    - SubDonacion : subDonacion
+    - Usuario : responsable
+    - LocalDateTime : timeStamp
+    - EstadoDonacion : estado
+    - EstadoDonacion : estadoAnterior
+    - String : razon
+    - String : imagen
+}
+
+class SubDonacion {
+    - estado : EstadoDonacion
+    - donacion : Donacion
+    - subCategoria : SubCategoria
+    - pedido : Pedido
+    - cantidad : Double
+    - pesoKg : Double
+    - volumenM3 : Double
+    - bienes : List<Bien>
+    - historial : List<HistorialEstadoDonacion>
+}
+
+class Donante {
+    - nombre : String
+    - apellido : String
+    - fechaNacimiento : LocalDate
+    - genero : String
+    - razonSocial : String
+    - tipoOrganizacion : TipoOrganizacion
+    - rubro : Rubro
+    - representado : Donante
+    - representantes : List<Donante>
+    - tipoDonante : TipoDonante
+    - ultimaDonacionRealizada : LocalDate
+    - direccion : Direccion
+    - documento : String
+    - usuario : Usuario
+    - mail : String
+}
+
+class HumanoHandler {
+    + getTipo() : TipoDonante
+    + crear(DonanteRequestCreate, Usuario) : Donante
+    + actualizar(Donante, DonanteRequestUpdate) : void
+    + toResponse(Donante) : DonanteResponse
+}
+
+class JuridicoHandler {
+    + getTipo() : TipoDonante
+    + crear(DonanteRequestCreate, Usuario) : Donante
+    + actualizar(Donante, DonanteRequestUpdate) : void
+    + toResponse(Donante) : DonanteResponse
+}
+
+class ImportadorCSV {
+	+ procesarDonantes(String path, int tamañoBatch, Consumer<List<Donante>> procesarBatch) : void
+    + actualizarDonante(Donante viejo, Donante nuevo) : void
+}
+
+class Necesidad {
+    - beneficiario : Beneficiario
+    - descripcion : String
+    - pedidos : List<Pedido>
+    - fechaInicio : LocalDate
+    - fechaFinalizacion : LocalDate
+    - estado : EstadoNecesidad
+}
+
+class Pedido {
+    - necesidad : Necesidad
+    - subCategoria : SubCategoria
+    - cantidadObjetivo : Double
+    - cantidadActual : Double
+    - subDonaciones : List<SubDonacion>
+}
+
+class Direccion {
+    - direccion : String
+    - latitud : Double
+    - longitud : Double
+}
+
+class Usuario {
+	- username : String
+	- contrasena : String
+	- roles : List<Rol>
+}
+
+@enduml

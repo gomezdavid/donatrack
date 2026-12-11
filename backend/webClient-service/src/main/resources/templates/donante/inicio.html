@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Panel Donante', 'inicio', ~{::main}, true)}">
+<main class="dashboard-content">
+    <h1 class="dashboard-welcome" th:text="'¡Bienvenido/a, ' + ${donante} + '!'">¡Bienvenido!</h1>
+    <p class="dashboard-subtitle">Tus entregas activas</p>
+
+    <div class="card-panel map-card">
+        <div th:replace="~{commons/mapa :: mapa(${camiones}, ${casas}, @{/donante/camiones/posiciones})}"></div>
+    </div>
+</main>
+</html>

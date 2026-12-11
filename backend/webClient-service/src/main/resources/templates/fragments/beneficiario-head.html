@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<head th:fragment="head(title, usesMap)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" th:content="${pageDescription ?: 'DonaTrack'}">
+    <title th:text="${title} + ' · DonaTrack'">DonaTrack</title>
+    <link rel="icon" type="image/png" th:href="@{/assets/donatrack-logo.png}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/picker.css}">
+    <link rel="stylesheet" th:href="@{/css/mapa.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        #map {
+            height: 450px;
+            width: 100%;
+        }
+    </style>
+</head>
+</html>

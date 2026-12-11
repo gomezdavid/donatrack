@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: notificaciones-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    # los mismos valores locales que el rabbit del docker-compose (ya no es guest/guest)
+    username: ${SPRING_RABBITMQ_USERNAME:donatrack}
+    password: ${SPRING_RABBITMQ_PASSWORD:donatrack-local-rabbit-password}
+    listener:
+      simple:
+        default-requeue-rejected: false
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:notificaciones}?createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: ${SHOW_SQL:false}
+server:
+  port: 8081
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      inicio-ruta: logistica.inicio-ruta
+      entrega-realizada: logistica.entrega-realizada
+      entrega-no-satisfactoria: logistica.entrega-no-satisfactoria
+      # las que usan los relay del outbox de donaciones e incentivos (separadas por coma)
+      outbox: donaciones.notificacion,incentivos.notificacion
+    queues:
+      inicio-ruta: notificaciones.inicio-ruta.queue
+      entrega-realizada: notificaciones.entrega-realizada.queue
+      entrega-no-satisfactoria: notificaciones.entrega-no-satisfactoria.queue
+      outbox: notificaciones.outbox.queue
+    # a donde van los eventos del outbox que no se pudieron procesar (ver documentacion/outbox.md)
+    dead-letter:
+      exchange: eventos.dlx
+      queue: notificaciones.outbox.dlq
+    # reintentos del listener del outbox antes de mandar el evento a la dlq: 1s, 2s, 4s, 8s
+    reintentos:
+      max: 4
+      espera-inicial-ms: 1000
+      multiplicador: 2.0
+      espera-maxima-ms: 10000
+  admins:
+    destinatario-ids: ${ADMIN_DESTINATARIO_IDS:}
+
+# registro en eureka (bonus entrega 6). Apagado por defecto; en docker se prende con EUREKA_ENABLED=true.
+# Solo se anota para que el gateway lo encuentre: entre servicios se siguen usando las urls fijas
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    fetch-registry: false
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP:false}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

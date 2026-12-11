@@ -1,0 +1,36 @@
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  data:
+    mongodb:
+      # los tests que guardan en mongo lo pisan con el de testcontainers (api/MongoDePrueba)
+      uri: mongodb://localhost:27017/logistica_test
+
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      inicio-ruta: logistica.inicio-ruta
+      entrega-realizada: logistica.entrega-realizada
+      entrega-no-satisfactoria: logistica.entrega-no-satisfactoria
+
+app:
+  route-generator:
+    url: https://test-route-generator.example.com
+    api-key: test-api-key
+  webhook:
+    callback-url: http://test-callback-url/planificacion/callback
+    client-secret: test-client-secret
+    warehouse:
+      id: "DEPOSITO_CAMPUS"
+      direccion: "Mozart 2300, CABA (Sede Campus)"
+      latitud: -34.6592
+      longitud: -58.4678
+
+# los tests no se anotan en ningun registry
+eureka:
+  client:
+    enabled: false

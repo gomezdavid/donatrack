@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout('Seguimiento de camiones', 'seguimiento', ~{::main})}">
+<main class="admin-content" id="main-content">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" th:href="@{/css/mapa.css}">
+    <link rel="stylesheet" th:href="@{/css/seguimiento.css}">
+
+    <!-- el mapa se dibuja con el json de /admin/seguimiento/camiones y se refresca solo;
+         la tabla sale del servidor para que se vea aunque el mapa no cargue -->
+    <div class="seguimiento" data-seguimiento th:attr="data-url=@{/admin/seguimiento/camiones}">
+
+        <section class="panel-card">
+            <div class="panel-card-header">
+                <span>Posición actual de la flota</span>
+                <span class="seguimiento-estado" data-seguimiento-estado role="status">Se actualiza cada 10 segundos</span>
+            </div>
+            <div id="seguimiento-map" role="application"
+                 aria-label="Mapa con la posición de los camiones y las paradas de sus rutas"></div>
+            <ul class="seguimiento-leyenda" aria-label="Referencias del mapa">
+                <li><span aria-hidden="true">🚚</span> Camión (última posición informada)</li>
+                <li><span class="punto punto-pendiente" aria-hidden="true"></span> Parada por visitar</li>
+                <li><span class="punto punto-entregada" aria-hidden="true"></span> Entregada</li>
+                <li><span class="punto punto-no-recibida" aria-hidden="true"></span> No recibida</li>
+                <li><span class="linea linea-planificada" aria-hidden="true"></span> Ruta planificada (todavía no salió)</li>
+            </ul>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card-header">
+                <span>Camiones</span>
+                <span class="seguimiento-estado" th:text="${camiones.size()} + (${camiones.size() == 1} ? ' camión' : ' camiones')">3 camiones</span>
+            </div>
+            <div class="panel-card-body">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Patente</th>
+                            <th>Estado</th>
+                            <th>Velocidad</th>
+                            <th>Última actualización</th>
+                            <th>Ruta</th>
+                            <th>Avance</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${camiones}" th:attr="data-camion-id=${c.id()}">
+                            <td>
+                                <button type="button" class="seguimiento-patente" data-enfocar
+                                        th:attr="aria-label=${'Ver el camión ' + c.patente() + ' en el mapa'}"
+                                        th:text="${c.patente()}">AB123CD</button>
+                            </td>
+                            <td data-col="estado" th:text="${c.estado()}">En ruta</td>
+                            <td data-col="velocidad"
+                                th:text="${c.velocidad() != null} ? ${#numbers.formatDecimal(c.velocidad(), 1, 0)} + ' km/h' : 'Sin datos'">40 km/h</td>
+                            <td data-col="actualizacion"
+                                th:text="${c.ultimaActualizacion() != null} ? ${#temporals.format(c.ultimaActualizacion(), 'd MMM, HH:mm:ss')} : 'Todavía no informó su posición'">9 dic, 10:30</td>
+                            <td data-col="ruta"
+                                th:text="${c.ruta() != null} ? 'Ruta #' + ${c.ruta().id()} + ' · ' + ${c.ruta().estado()} : 'Sin ruta asignada'">Ruta #4 · En curso</td>
+                            <td data-col="avance">
+                                <th:block th:if="${c.ruta() != null}">
+                                    <progress max="100" th:value="${c.ruta().avance()}"
+                                              th:attr="aria-label=${'Avance de la ruta: ' + c.ruta().avance() + '%'}"></progress>
+                                    <span class="seguimiento-avance"
+                                          th:text="${c.ruta().paradasVisitadas()} + ' de ' + ${c.ruta().paradasTotales()} + ' paradas'
+                                                   + (${c.ruta().proximaParada() != null} ? ' · próxima: ' + ${c.ruta().proximaParada()} : '')">2 de 5 paradas</span>
+                                </th:block>
+                                <span th:if="${c.ruta() == null}">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${camiones.isEmpty()}">
+                            <td colspan="6" class="empty-row">No hay camiones activos para mostrar.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- la entidad avisó que no le llegó: el caso lo revisa un administrador (requerimiento 12) -->
+        <section class="panel-card">
+            <div class="panel-card-header">
+                <span>Entregas no recibidas para revisar</span>
+                <span class="seguimiento-estado" th:text="${noRecibidas.size()}">0</span>
+            </div>
+            <div class="panel-card-body">
+                <p class="seguimiento-ayuda">
+                    Cuando el camión vuelve al depósito estas entregas pasan a pendientes y se pueden volver a planificar.
+                </p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Entrega</th>
+                            <th>Dirección</th>
+                            <th>Camión</th>
+                            <th>Motivo informado por la entidad</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="e : ${noRecibidas}">
+                            <td th:text="'#' + ${e.id()}">#12</td>
+                            <td th:text="${e.direccion() ?: 'Sin dirección'}">Av. Siempreviva 742</td>
+                            <td th:text="${e.camionResponsable() != null} ? ${e.camionResponsable().patente()} : '—'">AB123CD</td>
+                            <td th:text="${e.motivoNoRecibida() ?: 'Sin motivo'}">El camión no llegó en el día</td>
+                        </tr>
+                        <tr th:if="${noRecibidas.isEmpty()}">
+                            <td colspan="4" class="empty-row">No hay entregas marcadas como no recibidas.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:src="@{/js/seguimiento.js}"></script>
+</main>
+</html>

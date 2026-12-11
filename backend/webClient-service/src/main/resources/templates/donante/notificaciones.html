@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Notificaciones', 'notificaciones', ~{::main}, false)}">
+<main class="dashboard-content">
+    <h1 class="panel-banner">Notificaciones</h1>
+    <p class="form-helper" style="max-width: 800px;">
+        Cuando asignan tu donación, cuando la entidad la recibe, cuando cumplís una misión o subís de categoría.
+    </p>
+    <div th:replace="~{fragments/notificaciones :: lista(${notificaciones}, '/donante/notificaciones?page=')}"></div>
+</main>
+</html>

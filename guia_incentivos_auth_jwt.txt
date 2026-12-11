@@ -1,0 +1,112 @@
+GUIA SIMPLE: INCENTIVOS, AUTH Y JWT
+Rama revisada: entrega-5-impl
+
+PARA CONTARLO EN UNA FRASE
+Auth autentica usuarios y servicios y les entrega tokens. Donaciones e Incentivos se comunican con esos tokens. Incentivos guarda el progreso de las misiones y la insignia ganada; webClient consulta esos datos y los muestra en una página renderizada en el servidor con Thymeleaf.
+
+1. QUE HACE INCENTIVOS
+Incentivos es el servicio que conoce las categorías, misiones, progreso e insignias de cada donante. No necesita guardar la contraseña ni todos los datos personales del donante: recibe su identificador y algunos datos básicos para relacionar el progreso.
+
+El catálogo actual tiene tres categorías y nueve misiones:
+- Colaborador: Primer aporte, Mano amiga y En marcha.
+- Sostenedor: Llegan bien, Variedad y Constante.
+- Transformador: Impacto real, Gran donador y Año completo.
+
+Las misiones se recorren en orden. Al principio la primera queda disponible y las siguientes bloqueadas. Incentivos devuelve el progreso actual, el objetivo, cuánto falta y el estado de cada misión. Cuando se completa una, se desbloquea la siguiente.
+
+El catálogo se asegura en la base de datos y al donante se le inicializan los progresos faltantes. Por eso un donante nuevo puede ver las misiones antes de haber completado alguna.
+
+2. FLUJO DE LA VISTA DE INCENTIVOS
+1) El usuario inicia sesión en webClient y su sesión guarda el identificador del usuario/donante.
+2) El usuario abre la sección de incentivos.
+3) DonanteController de webClient obtiene los datos del donante y llama a DonanteService.
+4) DonanteService asegura/sincroniza el donante en incentivos y luego consulta:
+   GET /incentivos-service/incentivos/{id}/misiones
+5) Incentivos devuelve las misiones con progreso y estado.
+6) webClient transforma la respuesta a sus DTO de pantalla y Thymeleaf renderiza categoría, descripción, objetivo, progreso y bloqueos.
+7) webClient también consulta las insignias del donante y Thymeleaf las muestra.
+
+Es server-side rendering: el servidor Java arma el modelo y Thymeleaf genera el HTML que recibe el navegador. El navegador no consulta directamente a incentivos.
+
+3. QUE PASA CUANDO HAY UNA DONACION
+Al registrar un donante en donaciones, DonacionesService intenta sincronizarlo con incentivos para que ambos servicios puedan usar el mismo ID.
+
+Cuando una subdonación se asigna a una necesidad, DonacionesService notifica a Incentivos con datos como ID de subdonación, fecha, cantidad, categoría y estado. Incentivos busca al donante, actualiza la misión que está activa y guarda el progreso.
+
+Cuando una misión llega al objetivo, Incentivos crea una insignia para esa misión y la asocia al donante. La consulta de insignias devuelve las obtenidas; webClient las presenta en la pantalla de incentivos. El código también llama a los clientes de notificación y n8n al otorgar la insignia.
+
+IMPORTANTE SOBRE EL ESTADO ACTUAL
+El recorrido de la pantalla y la creación/consulta de misiones están implementados. El flujo de avance por asignación existe, pero debe probarse de punta a punta.
+
+La misión que requiere donaciones exitosas depende del evento de entrega de Logística. En esta rama, el evento que publica Logística y el DTO que espera Incentivos no tienen los mismos campos: Incentivos espera un ID de subdonación, categoría y subcategoría que el evento publicado actualmente no incluye con esos nombres. Por eso hay que alinear ese contrato antes de afirmar que las misiones de entregas exitosas avanzan.
+
+También hay que controlar que una subdonación no se cuente dos veces: primero puede llegar como asignada y después como entregada. Hay que definir qué estado cuenta para cada tipo de misión y procesar cada evento de forma idempotente.
+
+La insignia actualmente se crea como visible por defecto. Todavía falta un flujo para que el donante configure esa visibilidad y para que la vista pública filtre según esa preferencia.
+
+4. QUE ES JWT
+JWT significa JSON Web Token. Es una credencial digital que el cliente manda en cada petición para demostrar que ya fue autenticado.
+
+Un JWT tiene información como quién es el sujeto, su rol/permisos, su tipo y su vencimiento. En este proyecto Auth firma el token con una clave compartida. Los otros servicios verifican esa firma y vencimiento. Si el token fue alterado o venció, no se acepta.
+
+Un JWT firmado no está cifrado: sirve para comprobar que sus datos no fueron modificados y que fueron emitidos por quien tiene la clave. No se deben poner contraseñas ni secretos dentro del token.
+
+La petición lleva el token en el encabezado:
+Authorization: Bearer <token>
+
+5. QUE HACE AUTH-SERVICE
+Auth centraliza la autenticación y emisión de tokens.
+
+Para un usuario:
+- webClient envía usuario y contraseña a POST /auth/login.
+- Auth valida las credenciales.
+- Si son correctas devuelve un token de acceso y un refresh token.
+- El token de acceso se usa en las siguientes llamadas. El refresh sirve para obtener otro token de acceso cuando corresponde.
+
+Para un servicio:
+- El servicio llama POST /auth/service con su nombre y su secreto de servicio.
+- Auth valida que ese servicio exista y que el secreto coincida con la configuración.
+- Auth devuelve un JWT de servicio, que el servicio usa para llamar a otro servicio protegido.
+
+Los secretos de servicio son configuración privada: no se suben al repositorio ni se comparten en capturas o logs.
+
+6. COMO SE ASEGURAN LAS LLAMADAS ENTRE SERVICIOS
+Los servicios no se pasan contraseñas de usuarios ni simulan iniciar sesión como una persona. Cada servicio se identifica con su propio nombre y secreto, pide un token a Auth y lo envía como Bearer al servicio destino.
+
+En este proyecto, PrivateServerApiCaller hace ese trabajo para DonacionesService. En webClient, ServerApiCaller obtiene y reutiliza el token de servicio para consultar APIs desde el BFF. El JWT compartido se valida con el filtro JwtAuthFilter, que deja la identidad y autoridades dentro del contexto de Spring Security.
+
+La configuración de incentivos usa sesiones sin estado: cada llamada debe traer su token; no depende de una sesión HTTP del servicio. Las rutas protegidas requieren autenticación. La ruta /error se permite para que una excepción real no quede oculta por el control de seguridad y no aparezca falsamente como un 403.
+
+7. PREGUNTAS QUE PODRIAN HACER
+
+¿Por qué hay un servicio Auth separado?
+Para centralizar la validación de credenciales y la emisión de tokens. Los demás servicios no necesitan manejar las contraseñas.
+
+¿Qué diferencia hay entre el token de usuario y el de servicio?
+Ambos son JWT, pero representan identidades diferentes. El de usuario representa a una persona; el de servicio identifica a una aplicación backend que se comunica con otra.
+
+¿Qué significa Bearer?
+Que quien presenta ese token puede usarlo como credencial. Por eso hay que protegerlo y no registrarlo en logs ni compartirlo.
+
+¿JWT cifra la contraseña?
+No. El token está firmado, no cifrado. Su firma permite detectar cambios y validar quién lo emitió.
+
+¿Por qué Incentivos no guarda las contraseñas?
+Porque la autenticación pertenece a Auth. Incentivos recibe el ID del donante para asociar misiones y progreso.
+
+¿Cómo se ve una misión inicialmente?
+Al consultar, Incentivos crea o completa el catálogo y los progresos faltantes. Devuelve las misiones con estados disponible, locked o completed y sus valores de progreso.
+
+¿Qué falta para cerrar el flujo de donación?
+Alinear el contrato del evento de entrega entre Logística e Incentivos, definir qué estado cuenta para cada misión, evitar duplicados y probar que al completar una misión se persiste y aparece su insignia en Thymeleaf.
+
+8. ARCHIVOS UTILES PARA UBICARSE
+- Incentivos: controllers/MisionController.java, services/CatalogoMisionesService.java y services/impl/MisionServiceImpl.java.
+- Actualización de progreso y entrega de insignia: services/impl/DonanteServiceImpl.java.
+- Seguridad de incentivos: config/SecurityConfig.java y common-lib/.../JwtAuthFilter.java.
+- Comunicación desde donaciones: donaciones/services/clients/IncentivoClient.java.
+- Seguridad compartida: common-lib/.../PrivateServerApiCaller.java.
+- Vista SSR: webClient/controllers/DonanteController.java, webClient/services/DonanteService.java y templates/donante/incentivos.html.
+- Auth: autenticacion/controllers/AuthController.java, autenticacion/services/impl/AuthServiceImpl.java y common-lib/.../JwtUtil.java.
+
+FIN DE LA GUIA

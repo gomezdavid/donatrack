@@ -1,0 +1,13 @@
+/* mis necesidades de la entidad: lo demas sale de necesidad.css */
+
+/* acceso directo por codigo, arriba de los filtros */
+.access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.access-form .picker-search {
+  max-width: 22rem;
+}

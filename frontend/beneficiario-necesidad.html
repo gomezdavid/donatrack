@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrar Necesidad — DonaTrack</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="assets/donatrack-logo.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="dashboard-shell">
+      <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+      <!-- ── Sidebar ────────────────────────────────────────── -->
+      <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Navegación principal">
+        <div class="sidebar-top-row">
+          <a href="index.html" class="sidebar-brand">
+            <img src="assets/donatrack-logo.png" alt="DonaTrack" />
+            <span>DonaTrack</span>
+          </a>
+          <button type="button" class="sidebar-close" data-sidebar-close aria-label="Cerrar menú" title="Cerrar menú">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <p class="sidebar-menu-label">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+          Menu
+        </p>
+
+        <nav class="sidebar-nav" aria-label="Secciones del panel">
+          <a href="beneficiario-inicio.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+            Inicio
+          </a>
+          <a href="beneficiario-necesidad.html" class="sidebar-link active" aria-current="page">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 12v6"/></svg>
+            Registrar Necesidad
+          </a>
+          <a href="beneficiario-mis-necesidades.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+            Mis necesidades
+          </a>
+          <a href="beneficiario-donaciones.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+            Donaciones asignadas
+          </a>
+          <a href="beneficiario-confirmar.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+            Confirmar Donación
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a href="index.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Salir
+          </a>
+        </div>
+      </aside>
+
+      <!-- ── Main ───────────────────────────────────────────── -->
+      <div class="dashboard-main">
+        <header class="dashboard-topbar">
+          <div class="topbar-left">
+            <button type="button" class="icon-button sidebar-toggle" data-sidebar-toggle aria-label="Abrir menú" title="Abrir menú" aria-expanded="false" aria-controls="dashboard-sidebar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+            </button>
+          </div>
+          <div class="topbar-right">
+            <button type="button" class="icon-button" aria-label="Notificaciones" title="Notificaciones">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </button>
+            <button type="button" class="icon-button avatar-button" aria-label="Perfil" title="Perfil">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="dashboard-content" id="main-content">
+          <h1 class="dashboard-welcome">Registrar Necesidad</h1>
+          <p class="dashboard-subtitle">Contanos qué necesita tu entidad para que podamos asignarte donaciones acordes.</p>
+
+          <div class="card-panel" style="max-width: 30rem;">
+            <form data-necesidad-form novalidate>
+              <div class="form-field required" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" class="form-input" aria-describedby="categoria-help" aria-required="true">
+                  <option value="">Seleccioná una categoría</option>
+                  <option value="alimentos">Alimentos</option>
+                  <option value="ropa">Ropa</option>
+                  <option value="utiles">Útiles escolares</option>
+                  <option value="higiene">Higiene personal</option>
+                  <option value="otros">Otros</option>
+                </select>
+                <p class="form-helper" id="categoria-help">Elegí el tipo de bien que tu entidad necesita recibir.</p>
+                <p class="form-error" role="alert">Seleccioná una categoría antes de continuar.</p>
+              </div>
+
+              <div class="form-field required" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" class="form-textarea" placeholder="Ej: 50 kg de arroz y fideos para el comedor de los sábados" aria-describedby="descripcion-help" aria-required="true"></textarea>
+                <p class="form-helper" id="descripcion-help">Sé específico/a: cantidad aproximada y para qué se va a usar.</p>
+                <p class="form-error" role="alert">Agregá una descripción de la necesidad.</p>
+              </div>
+
+              <div class="form-field" style="margin-bottom: 1.5rem;">
+                <span class="form-label" id="tipo-necesidad-label">Tipo de necesidad</span>
+                <div class="segmented-toggle" role="radiogroup" aria-labelledby="tipo-necesidad-label">
+                  <label class="segmented-option">
+                    <input type="radio" name="tipoNecesidad" value="recurrente" class="sr-only" checked />
+                    Recurrente
+                  </label>
+                  <label class="segmented-option">
+                    <input type="radio" name="tipoNecesidad" value="extraordinaria" class="sr-only" />
+                    Extraordinaria
+                  </label>
+                </div>
+                <p class="form-helper">Recurrente: la necesitás con frecuencia. Extraordinaria: es puntual, por única vez.</p>
+              </div>
+
+              <button type="submit" class="btn-primary">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="btn-label">Registrar</span>
+              </button>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="js/main.js"></script>
+  </body>
+</html>

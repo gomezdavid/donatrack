@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<header class="site-header" th:fragment="navbar(activePage)">
+    <div class="header-inner">
+        <a th:href="@{/}" class="brand" aria-label="Ir al inicio de DonaTrack">
+            <img th:src="@{/assets/donatrack-logo.png}" alt="DonaTrack" width="36" height="36">
+            <span>DonaTrack</span>
+        </a>
+        <nav class="main-nav" aria-label="Navegación principal">
+            <a th:href="@{/home}" class="nav-link" th:classappend="${activePage == 'inicio'} ? ' active'">Inicio</a>
+            <a th:href="@{/mapa}" class="nav-link" th:classappend="${activePage == 'mapa'} ? ' active'">Mapa</a>
+            <a th:href="@{/galeria}" class="nav-link" th:classappend="${activePage == 'galeria'} ? ' active'">Galería</a>
+
+            <th:block th:if="${user != null}">
+                <a class="nav-link" th:if="${user.rol == 'BENEFICIARIO'}"  th:href="@{/beneficiario}">beneficiario</a>
+                <a class="nav-link" th:if="${user.rol == 'DONANTE'}"       th:href="@{/donante}">donante</a>
+                <a class="nav-link" th:if="${user.rol == 'ADMINISTRADOR'}" th:href="@{/admin}">admin</a>
+                <form th:action="@{/acceso/logout}" method="post" class="logout-form">
+                    <button type="submit" class="nav-link">Logout</button>
+                </form>
+            </th:block>
+
+            <a th:if="${user == null}" th:href="@{/acceso/login}" class="nav-link"
+               th:classappend="${activePage == 'acceso'} ? ' active'">Acceder</a>
+        </nav>
+    </div>
+</header>
+</html>

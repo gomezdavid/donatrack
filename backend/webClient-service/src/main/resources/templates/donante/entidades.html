@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Entidades Registradas', 'entidades', ~{::main}, false)}">
+<main class="dashboard-content">
+    <h1 class="panel-banner">Entidades registradas</h1>
+
+    <form method="get" th:action="@{/donante/entidades}" class="filters-card">
+        <div th:replace="~{commons/picker :: pickerSearch('Entidad', ${entidadQuery})}"></div>
+        <div th:replace="~{commons/picker :: pickerPager('Entidad', ${entidades}, ${entidadQuery})}"></div>
+    </form>
+
+    <div class="gallery-grid">
+        <figure class="gallery-item" th:each="entidad : ${entidades.elementos()}">
+            <div class="gallery-thumb">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+            </div>
+            <figcaption class="gallery-caption">
+                <p class="entity-category" th:text="${entidad.categoria}">Categoría</p>
+                <p class="entity-name" th:text="${entidad.nombre}">Nombre de la Entidad</p>
+                <p class="gallery-meta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span th:text="${entidad.ubicacion}">Ubicación</span>
+                </p>
+            </figcaption>
+        </figure>
+        <p th:if="${#lists.isEmpty(entidades.elementos())}">No hay entidades que coincidan con la búsqueda.</p>
+    </div>
+</main>
+</html>

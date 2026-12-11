@@ -1,0 +1,1776 @@
+opencollection: 1.0.0
+info:
+  name: DDS
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ''
+      port: ''
+      auth:
+        username: ''
+        password: ''
+      bypassProxy: ''
+  environments:
+    - name: local
+      variables:
+        - name: servidor
+          value: localhost
+        - name: donacion_serv
+          value: http://{{servidor}}:8080
+        - name: categoria_id
+          value:
+            type: number
+            data: '1'
+        - name: subCategoria_id
+          value:
+            type: number
+            data: '3'
+items:
+  - info:
+      name: Donacion_service
+      type: folder
+      seq: 1
+    request:
+      auth: inherit
+    items:
+      - info:
+          name: Beneficiarios
+          type: folder
+          seq: 4
+        request:
+          auth: inherit
+          variables:
+            - name: beneficiario_id
+              value:
+                type: number
+                data: '1'
+        items:
+          - info:
+              name: CreateBeneficiario
+              type: http
+              seq: 3
+            http:
+              method: POST
+              url: '{{donacion_serv}}/beneficiarios'
+              body:
+                type: json
+                data: |-
+                  {
+                    "usuarioId": 4,
+                    "tipoEntidad": "TUTORIA",
+                    // ESCUELA, COMEDOR, TUTORIA
+                    "razon": "Escuela N° 9003",
+                    "telefono": "+123456789",
+                    "direccion": 
+                      {
+                        "direccion": "direccion",
+                        "latitud": -34.571695010502204,
+                        "longitud": -58.44006133791689
+                      }
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllBeneficiarios
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/beneficiarios'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllNecesidadesByBeneficiario
+              type: http
+              seq: 5
+            http:
+              method: GET
+              url: '{{donacion_serv}}/beneficiarios/{{beneficiario_id}}/necesidades'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindBeneficiarioById
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/beneficiarios/{{beneficiario_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateBeneficiario
+              type: http
+              seq: 4
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/benefucuaruis/{{beneficiario_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                      "tipoEntidad": "ESCUELA",
+                    // ESCUELA, COMEDOR, TUTORIA
+                    "razon": "Escuela N° 9000",
+                    
+                    "direccion": 
+                      {
+                        "direccion": "Av. Cabildo 381, C1426 AAD, Cdad. Autónoma de Buenos Aires",
+                        "latitud": -34.571695010502204,
+                        "longitud": -58.44006133791689
+                      }
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Asignaciones
+          type: folder
+          seq: 8
+        request:
+          auth: inherit
+          variables:
+            - name: subdonacion_id
+              value: '1'
+        items:
+          - info:
+              name: EjecutarMatchmaking
+              type: http
+              seq: 3
+            http:
+              method: POST
+              url: '{{donacion_serv}}/asignaciones/matchmaking'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllAsignaciones
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/asignaciones'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindBySubDonacionId
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/asignaciones/subdonaciones/{{subdonacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: EjecutarMatchMakingBySubDonacionId
+              type: http
+              seq: 4
+            http:
+              method: POST
+              url: '{{donacion_serv}}/asignaciones/matchmaking/{{subdonacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Categorias
+          type: folder
+          seq: 1
+        request:
+          auth: inherit
+          variables:
+            - name: categoria_id
+              value: '3'
+            - name: subCategoria_id
+              value: '1'
+        items:
+          - info:
+              name: CreateCategoria
+              type: http
+              seq: 5
+            http:
+              method: POST
+              url: '{{donacion_serv}}/categorias'
+              body:
+                type: json
+                data: |-
+                  {
+                    "descripcion": "Comida",
+                    "atributo": "VENCIMIENTO"
+                    // NINGUNO, USO, VENCIMIENTO
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: CreateSubCategoria
+              type: http
+              seq: 6
+            http:
+              method: POST
+              url: '{{donacion_serv}}/categorias/{{categoria_id}}/subcategorias'
+              body:
+                type: json
+                data: |-
+                  {
+                    "descripcion": "Polenta",
+                    "unidad": "GR"
+                    // UNIDADES, ML, LT, KG, GR
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: DeleteCategoria
+              type: http
+              seq: 9
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/categorias/{{categoria_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: DeleteSubCategoria
+              type: http
+              seq: 10
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/subcategorias/{{subCategoria_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllCategorias
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/categorias?page=-1&size=99999'
+              params:
+                - name: page
+                  value: '-1'
+                  type: query
+                - name: size
+                  value: '99999'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllSubCategorias
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/subcategorias?page=-1&size=99999'
+              params:
+                - name: page
+                  value: '-1'
+                  type: query
+                - name: size
+                  value: '99999'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindCategoriaById
+              type: http
+              seq: 3
+            http:
+              method: GET
+              url: '{{donacion_serv}}/categorias/{{categoria_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindSubCategoriaById
+              type: http
+              seq: 4
+            http:
+              method: GET
+              url: '{{donacion_serv}}/subcategorias/{{subCategoria_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateCategoria
+              type: http
+              seq: 7
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/categorias/{{categoria_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "descripcion": "Indumentaria"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateSubCategoria
+              type: http
+              seq: 8
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/subcategorias/{{subCategoria_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "descripcion": "Pantalón"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Donaciones
+          type: folder
+          seq: 6
+        request:
+          auth: inherit
+          variables:
+            - name: donacion_id
+              value: '1'
+            - name: subdonacion_id
+              value: '1'
+            - name: bien_id
+              value: '1'
+        items:
+          - info:
+              name: CreateDonacion
+              type: http
+              seq: 5
+            http:
+              method: POST
+              url: '{{donacion_serv}}/donaciones'
+              body:
+                type: json
+                data: |-
+                  {
+                    "donanteId": 7,
+                    "representanteId": null,
+                    "descripcion": "dono un poco de todo",
+                    "bienes": [
+                      {{combinable_1}},
+                      {{combinable_2}},
+                      // {{nuevo_1}},
+                      // {{usado_1}}
+                      {{vencible_1}},
+                      {{vencible_2}}
+                    ]
+                  }
+
+
+                  /*
+                  {
+                        "subCategoriaId": 3,
+                        "foto": null,
+                        "descripcion": "Bumblebee ",
+                        "cantidad": 1.0,
+                        "pesoKG": 1.0,
+                        "volumenM3": 1.0
+                        // "etadoUso": "USADO",
+                        // USADO, NUEVO
+                        // "vencimiento": "2026-10-4"
+                      }
+                  */
+              auth: inherit
+            runtime:
+              variables:
+                - name: combinable_1
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 3,
+                        "descripcion": "Megatron",
+                        "cantidad": 1,
+                        "pesoKG": 1,
+                        "volumenM3": 1
+                      }
+                - name: combinable_2
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 3,
+                        "descripcion": "Optimus Prime",
+                        "cantidad": 1,
+                        "pesoKG": 1,
+                        "volumenM3": 1
+                      }
+                - name: usado_1
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 4,
+                        "descripcion": "mesita grandota",
+                        "cantidad": 4,
+                        "pesoKG": 10,
+                        "volumenM3": 1,
+                        "estadoUso": "USADO"
+                      }
+                - name: nuevo_1
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 4,
+                        "descripcion": "Mesita chiquita",
+                        "cantidad": 3,
+                        "pesoKG": 1,
+                        "volumenM3": 10,
+                        "estadoUso": "NUEVO"
+                      }
+                - name: vencible_1
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 7,
+                        "descripcion": "Fideos Marolio",
+                        "cantidad": 1,
+                        "pesoKG": 1,
+                        "volumenM3": 1,
+                        "vencimiento": "2026-11-11"
+                      }
+                - name: vencible_2
+                  value:
+                    type: object
+                    data: |-
+                      {
+                        "subCategoriaId": 7,
+                        "descripcion": "Fideos ricos",
+                        "cantidad": 1,
+                        "pesoKG": 1,
+                        "volumenM3": 1,
+                        "vencimiento": "2026-11-12"
+                      }
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllDonacionesByQueryParam
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donaciones?donanteId=1&fechaInicio=2026-01-01&fechaFin=2026-01-01&page=0&size=10'
+              params:
+                - name: donanteId
+                  value: '1'
+                  type: query
+                - name: representanteId
+                  value: ''
+                  type: query
+                  disabled: true
+                - name: fechaInicio
+                  value: '2026-01-01'
+                  type: query
+                - name: fechaFin
+                  value: '2026-01-01'
+                  type: query
+                - name: page
+                  value: '0'
+                  type: query
+                - name: size
+                  value: '10'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllEntregables
+              type: http
+              seq: 9
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donaciones/entregables'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllSubDonacionesByQueryParam copy
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donaciones/subdonaciones'
+              params:
+                - name: necesidadId
+                  value: '1'
+                  type: query
+                  disabled: true
+                - name: subCategoriaId
+                  value: '1'
+                  type: query
+                  disabled: true
+                - name: categoriaId
+                  value: '1'
+                  type: query
+                  disabled: true
+                - name: fechaInicio
+                  value: '2026-01-01'
+                  type: query
+                  disabled: true
+                - name: fechaFin
+                  value: '2026-01-01'
+                  type: query
+                  disabled: true
+                - name: estado
+                  value: asignado
+                  type: query
+                  disabled: true
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindDonacionById
+              type: http
+              seq: 3
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donaciones/{{donacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindSubDonacionById
+              type: http
+              seq: 4
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donaciones/subdonaciones/{{subdonacion_id}}'
+              params:
+                - name: bienes_size
+                  value: '5'
+                  type: query
+                  disabled: true
+                - name: estados_size
+                  value: '5'
+                  type: query
+                  disabled: true
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateBien
+              type: http
+              seq: 7
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/donaciones/bienes/{{bien_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "foto": "null",
+                    "descripcion": "SuperFideos",
+                    "cantidad": 1.0,
+                    "pesoKG": 1.0,
+                    "volumenM3": 1.0
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateDonacion
+              type: http
+              seq: 6
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/donaciones/{{donacion_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "donanteId": 1
+                    "representanteId": 1
+                    "descripcion": "una donacion variada"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateEstadoSubDonacion
+              type: http
+              seq: 8
+            http:
+              method: POST
+              url: '{{donacion_serv}}/donaciones/subdonaciones/{{subdonacion_id}}/estado'
+              body:
+                type: json
+                data: |-
+                  {
+                    "usuarioId": 1,
+                    "estado": "deposito",
+                    // deposito, asignado, listoEntrega, enTranslado, entregado, entregaFallida, vencido
+                    "razon": "hotfix",
+                    "imagen": null
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Necesidades
+          type: folder
+          seq: 5
+        request:
+          auth: inherit
+          variables:
+            - name: necesidad_id
+              value: '1'
+            - name: pedido_id
+              value: '1'
+            - name: subdonacion_id
+              value: '1'
+        items:
+          - info:
+              name: AsignarSubDonacion
+              type: http
+              seq: 7
+            http:
+              method: POST
+              url: '{{donacion_serv}}/necesidades/{{necesidad_id}}/subdonaciones'
+              body:
+                type: json
+                data: |-
+                  {
+                    "usuarioId": 1,
+                    "subDonacionId": 5
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: CreateNecesidad
+              type: http
+              seq: 4
+            http:
+              method: POST
+              url: '{{donacion_serv}}/necesidades'
+              body:
+                type: json
+                data: |-
+                  {
+                    "beneficiarioId": 4,
+                    "descripcion": "optimus prime",
+                    "fechaFinalizacion": null,
+                    "pedidos": [
+                      {
+                        "subCategoriaId": 1,
+                        "objetivo": 1
+                      }
+                    ]
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: EliminarSubDonacion
+              type: http
+              seq: 8
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/pedidos/{{pedido_id}}/subdonaciones/{{subdonacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllNecesidades
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/necesidades'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindNecesidadById
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/necesidades/{{necesidad_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindPedidoById
+              type: http
+              seq: 3
+            http:
+              method: GET
+              url: '{{donacion_serv}}/necesidades/pedidos/{{pedido_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateNecesidad
+              type: http
+              seq: 5
+            http:
+              method: PUT
+              url: '{{servidor}}/necesidades/{{necesidad_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "beneficiarioId": 1,
+                    "descripcion": "NECESIDAD SUPER IMPORTANTE LO NECESITAMOS PARA EL 14/09",
+                    "fechaFinalizacion": "2026-09-14"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdatePedido
+              type: http
+              seq: 6
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/necesidades/pedidos/{{pedido_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "objetivo": 67
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Importador
+          type: folder
+          seq: 7
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: Importar
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{donacion_serv}}/importador'
+              body:
+                type: json
+                data: |-
+                  {
+                    "path": "Donantes.csv"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Donantes
+          type: folder
+          seq: 3
+        request:
+          auth: inherit
+          variables:
+            - name: donante_id
+              value: '1'
+        items:
+          - info:
+              name: AgregarRepresentante
+              type: http
+              seq: 8
+            http:
+              method: POST
+              url: '{{donacion_serv}}/donantes/{{donante_id}}/representantes'
+              body:
+                type: json
+                data: |-
+                  {
+                    "id": 1
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: CreateDonanteHumano
+              type: http
+              seq: 3
+            http:
+              method: POST
+              url: '{{donacion_serv}}/donantes'
+              body:
+                type: json
+                data: |-
+                  {
+                    "nombre": "BBBBB",
+                    "apellido": "AAA",
+                    "fechaNacimiento": "2000-10-10",
+                    "genero": "Masculino",
+                    // compartido
+                    "tipoDonante": "HUMANO",
+                    "mail": "mail@gmail.com",
+                    "direccion": 
+                    {
+                      "direccion": "Av. Juan Bautista Alberdi 6101, C1440 AAM, Cdad. Autónoma de Buenos Aires",
+                      "latitud": -34.65280794577563,
+                      "longitud": -58.504879785895355
+                    },
+                    "documento": "12345678",
+                    "usuarioId": 9,
+                    "bienvenida": false
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: CreateDonanteJuridico
+              type: http
+              seq: 4
+            http:
+              method: POST
+              url: '{{donacion_serv}}/donantes'
+              body:
+                type: json
+                data: |-
+                  {
+                    "razonSocial": "Escuela N°10000",
+                    "tipoOrganizacion": "INSTITUCION",
+                    // GUBERNAMENTAL, ONG, EMPRESA, INSTITUCION
+                    "rubro": "EDUCACION",
+                    // SALUD, EDUCACION, ALIMENTO
+                    
+                    // compartido
+                    "tipoDonante": "JURIDICO",
+                    "mail": "fgarciaaraya@frba.utn.edu.ar",
+                    "direccion": 
+                    {
+                      "direccion": "Av. de los Constituyentes 3100, C1427BLO Cdad. Autónoma de Buenos Aires",
+                      "latitud": -34.591035921570366,
+                      "longitud": -58.47749640945511
+                    },
+                    "documento": "12345678912",
+                    "usuarioId": 52,
+                    "bienvenida": false
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: DeleteDonante
+              type: http
+              seq: 7
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/donantes/{{donante_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: EliminarRepresentante
+              type: http
+              seq: 9
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/donantes/{{donante_id}}/representantes/1'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllDonantes
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donantes'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindDonanteById
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donantes/{{donante_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindSubDonacionesByDonante
+              type: http
+              seq: 10
+            http:
+              method: GET
+              url: '{{donacion_serv}}/donantes/{{donante_id}}/subdonaciones'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateDonanteHumano
+              type: http
+              seq: 5
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/donantes/{{donante_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "nombre": "Francisco",
+                    "apellido": "GA",
+                    "fechaNacimiento": "2005-11-25T00:00:00-03:00",
+                    "genero": "Masculino",
+                    
+                    // compartido
+                    "direccion": 
+                    {
+                      "direccion": "Av. Juan Bautista Alberdi 6101, C1440 AAM, Cdad. Autónoma de Buenos Aires",
+                      "latitud": -34.65280794577563,
+                      "longitud": -58.504879785895355
+                    }
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateDonanteJuridico
+              type: http
+              seq: 6
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/donantes/{{donante_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "razonSocial": "Escuela N°10000",
+                    "tipoOrganizacion": "INSTITUCION",
+                    // GUBERNAMENTAL, ONG, EMPRESA, INSTITUCION
+                    "rubro": "EDUCACION",
+                    // SALUD, EDUCACION, ALIMENTO
+                    
+                    // compartido
+                    "direccion": 
+                    {
+                      "direccion": "Av. Juan Bautista Alberdi 6101, C1440 AAM, Cdad. Autónoma de Buenos Aires",
+                      "latitud": -34.65280794577563,
+                      "longitud": -58.504879785895355
+                    }
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Usuarios
+          type: folder
+          seq: 2
+        request:
+          auth: inherit
+          variables:
+            - name: user_id
+              value: '52'
+        items:
+          - info:
+              name: CreateUsuario
+              type: http
+              seq: 3
+            http:
+              method: POST
+              url: '{{donacion_serv}}/usuarios'
+              body:
+                type: json
+                data: |-
+                  {
+                    "username": "don 1",
+                    "contrasena": "don",
+                    "roles": ["DONANTE"]
+                    // DONANTE, BENEFICIARIO, CONDUCTOR, ADMINISTRADOR
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: DeleteUsuario
+              type: http
+              seq: 6
+            http:
+              method: DELETE
+              url: '{{donacion_serv}}/usuarios/{{user_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllUsuarios
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{donacion_serv}}/usuarios'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindUsuarioById
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{donacion_serv}}/usuarios/{{user_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateRoles
+              type: http
+              seq: 5
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/usuarios/{{user_id}}/roles'
+              body:
+                type: json
+                data: |-
+                  {
+                    "roles": ["DONANTE"]
+                    // DONANTE, BENEFICIARIO, CONDUCTOR, ADMINISTRADOR
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateUsuario
+              type: http
+              seq: 4
+            http:
+              method: PUT
+              url: '{{donacion_serv}}/usuarios/{{user_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "username": "Fran",
+                    "contrasena": "123"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+
+  - info:
+      name: Logistica_service
+      type: folder
+      seq: 2
+    request:
+      auth: inherit
+      variables:
+        - name: camion_id
+          value: '1'
+        - name: entrega_id
+          value: '1'
+        - name: ruta_id
+          value: '1'
+        - name: planificacion_id
+          value: '1'
+        - name: camion_ubicacion_id
+          value: '1'
+    items:
+      - info:
+          name: Camiones
+          type: folder
+          seq: 1
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: CreateCamion
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{logistica_serv}}/camiones'
+              body:
+                type: json
+                data: |-
+                  {
+                    "usuarioId": 1,
+                    "patente": "ABC123",
+                    "capacidadDeVolumen": 40.0,
+                    "altura": 3.0,
+                    "capacidadDeCarga": 5000.0
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllCamiones
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{logistica_serv}}/camiones?page=0&size=10'
+              params:
+                - name: page
+                  value: '0'
+                  type: query
+                - name: size
+                  value: '10'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindCamionById
+              type: http
+              seq: 3
+            http:
+              method: GET
+              url: '{{logistica_serv}}/camiones/{{camion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: UpdateCamion
+              type: http
+              seq: 4
+            http:
+              method: PUT
+              url: '{{logistica_serv}}/camiones/{{camion_id}}'
+              body:
+                type: json
+                data: |-
+                  {
+                    "usuarioId": 1,
+                    "patente": "ABC123",
+                    "capacidadDeVolumen": 45.0,
+                    "altura": 3.2,
+                    "capacidadDeCarga": 5500.0
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: DeleteCamion
+              type: http
+              seq: 5
+            http:
+              method: DELETE
+              url: '{{logistica_serv}}/camiones/{{camion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Entregas
+          type: folder
+          seq: 2
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: CreateEntrega
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{logistica_serv}}/entregas'
+              body:
+                type: json
+                data: |-
+                  {
+                    "id": 1,
+                    "donanteId": 1,
+                    "beneficiarioId": 1,
+                    "direccion": "Av. de los Constituyentes 3100",
+                    "latitud": -34.591035921570366,
+                    "longitud": -58.47749640945511,
+                    "pesoKg": 10.0,
+                    "volumenM3": 0.5,
+                    "cantidad": 5.0
+                  }
+                  // Datos de una subdonacion asignada (GET /donaciones/entregables)
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindAllEntregas
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{logistica_serv}}/entregas?page=0&size=10'
+              params:
+                - name: page
+                  value: '0'
+                  type: query
+                - name: size
+                  value: '10'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindEntregaById
+              type: http
+              seq: 3
+            http:
+              method: GET
+              url: '{{logistica_serv}}/entregas/{{entrega_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: ConfirmarEstadoEntrega
+              type: http
+              seq: 4
+            http:
+              method: POST
+              url: '{{logistica_serv}}/entregas/{{entrega_id}}/estado'
+              body:
+                type: json
+                data: |-
+                  {
+                    "estado": "ENTREGADA",
+                    "razon": "Recepcion conforme",
+                    "imagen": null
+                  }
+                  // estado: ENTREGADA, EN_TRASLADO, NO_RECIBIDA, PENDIENTE, ASIGNADA
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Rutas
+          type: folder
+          seq: 3
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: FindAllRutas
+              type: http
+              seq: 1
+            http:
+              method: GET
+              url: '{{logistica_serv}}/rutas?page=0&size=10'
+              params:
+                - name: page
+                  value: '0'
+                  type: query
+                - name: size
+                  value: '10'
+                  type: query
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: FindRutaById
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{logistica_serv}}/rutas/{{ruta_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: IniciarRuta
+              type: http
+              seq: 3
+            http:
+              method: POST
+              url: '{{logistica_serv}}/rutas/{{ruta_id}}/iniciar'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Planificacion
+          type: folder
+          seq: 4
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: SolicitarPlanificacion
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{logistica_serv}}/planificacion/solicitar'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: ConsultarEstadoPlanificacion
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{logistica_serv}}/planificacion/{{planificacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: Ubicacion
+          type: folder
+          seq: 5
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: RegistrarUbicacion
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{logistica_serv}}/logistica-service/ubicacion'
+              body:
+                type: json
+                data: |-
+                  {
+                    "camionId": "CAM001",
+                    "latitud": -34.5910,
+                    "longitud": -58.4774,
+                    "velocidad": 45.5,
+                    "timestamp": "2026-09-13T13:30:00"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: ObtenerUltimaUbicacion
+              type: http
+              seq: 2
+            http:
+              method: GET
+              url: '{{logistica_serv}}/logistica-service/ubicacion/{{camion_ubicacion_id}}'
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+      - info:
+          name: ServiciosExternos
+          type: folder
+          seq: 6
+        request:
+          auth: inherit
+        items:
+          - info:
+              name: SolicitarPlanificacionExterno
+              type: http
+              seq: 1
+            http:
+              method: POST
+              url: '{{route_generator_serv}}/api/v1/plan-route'
+              headers:
+                - name: Authorization
+                  value: Bearer {{route_generator_api_key}}
+                  type: text
+                - name: Content-Type
+                  value: application/json
+                  type: text
+              body:
+                type: json
+                data: |-
+                  {
+                    "requestId": "9f8b1c2d-3a4e-4f5a-8b6c-7d8e9f0a1b2c",
+                    "timeWindow": {
+                      "start": "2026-09-13T08:00:00-03:00",
+                      "end": "2026-09-13T18:00:00-03:00"
+                    },
+                    "warehouse": {
+                      "latitude": -34.6592,
+                      "longitude": -58.4678,
+                      "address": "Mozart 2300, CABA (Sede Campus)"
+                    },
+                    "deliveries": [
+                      {
+                        "deliveryCode": "DC-001",
+                        "latitude": -34.5910,
+                        "longitude": -58.4774,
+                        "address": "Av. de los Constituyentes 3100",
+                        "WeightKg": 10.0,
+                        "VolumeM3": 0.5
+                      }
+                    ],
+                    "trucks": [
+                      {
+                        "truckId": "CAM001",
+                        "weightCapacityKg": 5000.0,
+                        "volumeCapacityM3": 40.0
+                      }
+                    ],
+                    "callbackUrl": "http://localhost:8083/api/webhook"
+                  }
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+          - info:
+              name: WebhookRutas
+              type: http
+              seq: 2
+            http:
+              method: POST
+              url: '{{logistica_serv}}/api/webhook'
+              headers:
+                - name: X-Signature
+                  value: sha256={{webhook_signature}}
+                  type: text
+                - name: Content-Type
+                  value: application/json
+                  type: text
+              body:
+                type: json
+                data: |-
+                  {
+                    "event_id": "evt_001",
+                    "event_type": "route.plan.completed",
+                    "request_id": "9f8b1c2d-3a4e-4f5a-8b6c-7d8e9f0a1b2c",
+                    "timestamp": "2026-09-13T14:05:00-03:00",
+                    "data": {
+                      "routes": [
+                        {
+                          "truckId": "CAM001",
+                          "assignedRouteId": "RT-001",
+                          "estimatedStartTime": "2026-09-14T08:30:00-03:00",
+                          "estimatedEndTime": "2026-09-14T12:45:00-03:00",
+                          "totalDistanceKm": 18.4,
+                          "totalDurationMins": 95,
+                          "stops": [
+                            {
+                              "stopNumber": 1,
+                              "deliveryCode": "DC-001",
+                              "estimatedArrivalTime": "2026-09-14T09:10:00-03:00"
+                            }
+                          ]
+                        }
+                      ],
+                      "unassignedDeliveries": [
+                        {
+                          "deliveryCode": "DC-002",
+                          "reason": "FUERA DE RANGO"
+                        }
+                      ]
+                    },
+                    "error": null
+                  }
+                  // X-Signature = "sha256=" + HMAC-SHA256(body, WEBHOOK_CLIENT_SECRET)
+              auth: inherit
+            settings:
+              encodeUrl: true
+              timeout: 0
+              followRedirects: true
+              maxRedirects: 5
+              forwardAuthorizationHeader: false
+
+request:
+  variables:
+    - name: servidor
+      value: localhost
+    - name: donacion_serv
+      value: http://{{servidor}}:8080
+    - name: notificacion_serv
+      value: http://{{servidor}}:8081
+    - name: Incentivo_serv
+      value: http://{{servidor}}:8082
+    - name: logistica_serv
+            value: http://{{servidor}}:8083
+    - name: route_generator_serv
+      value: https://api-ddsi-route-generator.dds.apps.disilab.ar
+    - name: route_generator_api_key
+      value: 'TBD'
+    - name: webhook_signature
+      value: 'TBD'
+bundled: true
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    presets:
+      requestType: http
+      defaultEnvironment: server
+    exportedAt: '2026-09-13T16:32:48.042Z'
+    exportedUsing: Bruno

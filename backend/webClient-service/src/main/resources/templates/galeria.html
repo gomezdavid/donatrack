@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Galería', 'galeria', ~{::main})}">
+<main class="content" id="main-content">
+
+    <style>
+        /* La imagen cubre el placeholder; si falla, se elimina y queda el ícono. */
+        .gallery-thumb {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <p class="hero-eyebrow">Galería</p>
+            <h1 class="page-title">Galería de Donaciones</h1>
+            <p class="text-body page-subtitle">
+                Explora las fotos de las donaciones que han sido entregadas a nuestras entidades
+                beneficiarias. Transparencia y confianza en cada entrega.
+            </p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <div class="gallery-grid">
+
+            <figure class="gallery-item"
+                    th:each="d : ${donaciones}"
+                    th:attr="data-id=${d.id()}">
+                <div class="gallery-thumb">
+                    <!-- Placeholder (se ve si no hay imagen) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>
+                    <img th:src="@{/galeria/imagen/{id}(id=${d.id()})}"
+                         th:alt="'Donación de ' + ${d.nombre() ?: 'productos'}
+                                 + (${d.nombreBeneficiario() != null} ? ' entregada a ' + ${d.nombreBeneficiario()} : '')"
+                         alt="Donación entregada"
+                         loading="lazy"
+                         onerror="this.remove()">
+                </div>
+
+                <figcaption class="gallery-caption">
+                    <p class="gallery-type"
+                       th:text="${d.nombre() ?: 'Donación'}">
+                        Alimentos
+                    </p>
+
+                    <p class="gallery-entity"
+                       th:text="${d.nombreBeneficiario() != null} ? 'Entregado a ' + ${d.nombreBeneficiario()} : 'Entrega realizada'">
+                        Entregado a Comedor San Telmo
+                    </p>
+
+                    <p class="gallery-meta">
+                        <span data-number
+                              th:text="${d.cantidad()}">
+                            20
+                        </span>
+                        <span th:text="${d.unidad()}">KG</span>
+                    </p>
+
+                    <button type="button" class="fotos-btn"
+                            th:attr="data-fotos-url=@{/galeria/imagen/{id}/fotos(id=${d.id()})},
+                                     data-fotos-titulo=${'Fotos de la entrega #' + d.id()}">
+                        Ver fotos
+                    </button>
+                </figcaption>
+            </figure>
+
+            <!-- Siempre al final -->
+            <figure class="gallery-item gallery-item-empty">
+                <div class="gallery-thumb gallery-thumb-empty">
+                    <!--
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    -->
+                </div>
+                <figcaption class="gallery-caption">
+                    <p class="gallery-entity gallery-entity-muted">Próximas entregas</p>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <link rel="stylesheet" th:href="@{/css/fotos-entrega.css}">
+    <script th:src="@{/js/fotos-entrega.js}"></script>
+</main>
+</html>

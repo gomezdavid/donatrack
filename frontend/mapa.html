@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa de Donaciones — DonaTrack</title>
+    <meta name="description" content="Explora en el mapa las donaciones que han sido entregadas a entidades beneficiarias." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="assets/donatrack-logo.png" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="app">
+      <!-- ── Header ─────────────────────────────────────────── -->
+      <header class="site-header">
+        <div class="header-inner">
+          <a href="index.html" class="brand">
+            <img src="assets/donatrack-logo.png" alt="DonaTrack" width="36" height="36" />
+            <span class="brand-name">DonaTrack</span>
+          </a>
+          <nav class="main-nav">
+            <a href="mapa.html" class="nav-link active">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              Mapa
+            </a>
+            <a href="galeria.html" class="nav-link">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>
+              Galería
+            </a>
+            <a href="acceso.html" class="nav-link">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+              Login
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- ── Page hero ──────────────────────────────────────── -->
+        <section class="page-hero">
+          <div class="page-hero-inner">
+            <p class="hero-eyebrow">Mapa</p>
+            <h1 class="page-title">Mapa de Donaciones Entregadas</h1>
+            <p class="text-body page-subtitle">
+              Explora las donaciones que han sido entregadas a entidades beneficiarias.
+              Haz clic en cada marcador para ver los detalles de la donación.
+            </p>
+          </div>
+        </section>
+
+        <!-- ── Map ────────────────────────────────────────────── -->
+        <section class="page-content">
+          <div class="card-panel map-card">
+            <div class="map-skeleton" data-skeleton-for="#donations-map" aria-hidden="true">Cargando mapa…</div>
+            <div id="donations-map" class="map-container" role="img" aria-label="Mapa de donaciones entregadas"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ── Footer ─────────────────────────────────────────── -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <a href="index.html" class="brand footer-brand">
+            <img src="assets/donatrack-logo.png" alt="DonaTrack" width="28" height="28" />
+            <span>DonaTrack</span>
+          </a>
+          <p class="footer-note">Información legal y de privacidad</p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

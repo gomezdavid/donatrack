@@ -1,0 +1,615 @@
+{
+  "name": "Ranking mensual DonaTrack",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "={{ $json.urlImagenIA }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -16,
+        256
+      ],
+      "id": "c8a87f4f-e195-430f-9ed8-7d674090c245",
+      "name": "Generar imagen IA (Pollinations)",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Codigo JS1').item.json.urlImagenRespaldo }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        112,
+        480
+      ],
+      "id": "790a719d-ddcc-43c2-89d4-41b09b9eb68c",
+      "name": "Imagen de respaldo",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "insignia",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        256
+      ],
+      "id": "59060ac8-d586-4301-b633-62733ce6bb89",
+      "name": "Webhook",
+      "webhookId": "27f4d1b3-5350-4a9f-928c-a2f0a254efd9"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst nombreDonante = body.nombreDonante || 'Un donante';\nconst insignia = body.insignia || 'Insignia';\nconst descripcion = body.descripcion || '';\nconst categoria = body.categoria || '';\n\nconst estilos = {\n  Colaborador:   { prompt: 'green nature friendly soft colors', fondo: '2E7D32', texto: 'FFFFFF' },\n  Sostenedor:    { prompt: 'blue strong reliable bold colors',  fondo: '1565C0', texto: 'FFFFFF' },\n  Transformador: { prompt: 'gold premium luxury epic colors',   fondo: 'C9A227', texto: '1A1A1A' }\n};\nconst estilo = estilos[categoria] || { prompt: 'colorful modern', fondo: '6A1B9A', texto: 'FFFFFF' };\n\nconst imagePrompt = `badge trophy award \"${insignia}\" ${descripcion} ${estilo.prompt} minimalist flat design white background`;\n\n// imagen de respaldo si la IA no responde: el nombre de la insignia sobre el color de la categoria\nconst textoRespaldo = `${insignia}\\n${categoria}`.trim();\n\nreturn [{\n  json: {\n    nombreDonante,\n    insignia,\n    descripcion,\n    categoria,\n    texto: `🏅 ${nombreDonante} obtuvo la insignia \"${insignia}\"! ${descripcion} #DonaTrack`,\n    imagePrompt,\n    urlImagenIA: 'https://image.pollinations.ai/prompt/' + encodeURIComponent(imagePrompt)\n      + '?width=512&height=512&nologo=true&seed=' + Math.floor(Math.random() * 100000),\n    urlImagenRespaldo: `https://placehold.co/512x512/${estilo.fondo}/${estilo.texto}/png?font=montserrat&text=`\n      + encodeURIComponent(textoRespaldo)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        256
+      ],
+      "id": "b95ac1bb-aa72-4631-8bf2-a10af82748c9",
+      "name": "Codigo JS1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mastodon.social/api/v1/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN_MASTODON_XXXX"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        240
+      ],
+      "id": "ddc7d788-facd-4f44-b066-f867cacae424",
+      "name": "Subir imagen a Mastodon1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mastodon.social/api/v1/statuses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN_MASTODON_XXXX"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "={{ $('Codigo JS1').item.json.texto }}"
+            },
+            {
+              "name": "media_ids[]",
+              "value": "={{ $('Subir imagen a Mastodon1').item.json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        480,
+        240
+      ],
+      "id": "4d65aef6-b0a7-4af2-a9b3-c306b6dd69e2",
+      "name": "Subir posteo completo1"
+    },
+    {
+      "parameters": {
+        "content": "## Publicacion de insignias\n1. El webhook recibe el evento de incentivos.\n2. Se arma el texto y el prompt segun la categoria.\n3. Pollinations genera la imagen (2 intentos, 60 s).\n4. Si falla, se usa una imagen de respaldo con el nombre de la insignia.\n5. Se sube la imagen y se publica en Mastodon.\n\nReemplazar TOKEN_MASTODON_XXXX por el token real en los dos nodos de Mastodon.",
+        "height": 220,
+        "width": 420
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -32
+      ],
+      "id": "66cde062-9980-43c4-9617-1f9da64283f2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1,
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 0,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -832,
+        880
+      ],
+      "id": "b86ec49f-9fbf-4d98-b3b2-7af0afbf145c",
+      "name": "Cada mes (dia 1)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// a que mes corresponde el ranking:\n// - el cron corre el dia 1 a las 00:05, asi que va el mes que se acaba de cerrar\n//   (con el mes en curso el ranking del dia 1 saldria casi vacio)\n// - a demanda (POST /webhook/ranking) va el mes en curso, o el que llegue en ?periodo=yyyy-MM\nconst entrada = $input.first().json || {};\nconst aDemanda = entrada.headers !== undefined; // el webhook trae headers/query/body, el cron no\nconst pedido = String((entrada.query && entrada.query.periodo) || (entrada.body && entrada.body.periodo) || '').trim();\nif (pedido && !/^\\d{4}-(0[1-9]|1[0-2])$/.test(pedido)) {\n  throw new Error('periodo invalido, tiene que ser yyyy-MM: ' + pedido);\n}\n\n// en docker las urls llegan por variable de entorno; en local quedan en localhost\nconst url = (nombre, porDefecto) => {\n  try { return $env[nombre] || porDefecto; } catch (e) { return porDefecto; }\n};\n\n// $now usa la zona horaria de n8n (GENERIC_TIMEZONE); si no esta, se calcula con Date\nconst mesesAtras = aDemanda ? 0 : 1;\nlet periodo = pedido;\nif (!periodo) {\n  try {\n    periodo = $now.startOf('month').minus({ months: mesesAtras }).toFormat('yyyy-MM');\n  } catch (e) {\n    const hoy = new Date();\n    const d = new Date(hoy.getFullYear(), hoy.getMonth() - mesesAtras, 1);\n    periodo = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;\n  }\n}\n\nreturn [{\n  json: {\n    periodo,\n    authUrl: url('AUTH_SERVICE_URL', 'http://localhost:8085'),\n    incentivosUrl: url('INCENTIVOS_SERVICE_URL', 'http://localhost:8082')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        880
+      ],
+      "id": "93e4ca1b-4bfb-4934-bf0c-c8a0a835d765",
+      "name": "Definir periodo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.authUrl }}/auth/service",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"nombre\": \"n8n-service\",\n  \"secret\": \"local-dev-n8n-service-secret\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -384,
+        880
+      ],
+      "id": "1cd1fdb0-86b0-4a39-af0e-6937fd73ddfe",
+      "name": "Pedir token",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Definir periodo').first().json.incentivosUrl }}/incentivos-service/misiones/resumen-mensual",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "periodo",
+              "value": "={{ $('Definir periodo').first().json.periodo }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Pedir token').first().json.accessToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        880
+      ],
+      "id": "8cc6a98e-d093-41ac-a592-31af76456d92",
+      "name": "Misiones del mes",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Definir periodo').first().json.incentivosUrl }}/incentivos-service/ranking/{{ $json.periodo }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Pedir token').first().json.accessToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ top: $json.top }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        880
+      ],
+      "id": "ffa7ed95-8ad9-4df7-b879-6896e9b0e45c",
+      "name": "Guardar ranking en incentivos",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// copia del ranking en google sheets, una fila por puesto\nconst top = $('Calcular Ranking2').first().json.top;\n\nreturn top.map((d, i) => ({\n  json: {\n    posicion: i + 1,\n    donanteId: d.donanteId,\n    nombreCompleto: d.nombre,\n    misionesCompletadas: d.misionesCumplidas,\n    esTop3: i < 3\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        880
+      ],
+      "id": "d1d6b4b8-1c3b-475c-8dd2-97dcfb73e928",
+      "name": "Filas para la planilla"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "n8n-ranking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "posicion": "={{ $json.posicion }}",
+            "donanteId": "={{ $json.donanteId }}",
+            "nombreDonante": "={{ $json.nombreCompleto }}",
+            "misionesCompletadas": "={{ $json.misionesCompletadas }}",
+            "esTop3": "={{ $json.esTop3 }}"
+          },
+          "matchingColumns": [
+            "posicion"
+          ],
+          "schema": [
+            {
+              "id": "posicion",
+              "displayName": "posicion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "donanteId",
+              "displayName": "donanteId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombreDonante",
+              "displayName": "nombreDonante",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "misionesCompletadas",
+              "displayName": "misionesCompletadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "esTop3",
+              "displayName": "esTop3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        880
+      ],
+      "id": "c930d0ce-2c3d-46e7-a6f2-c7342ce98d57",
+      "name": "Copia en Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0e1xxZQ0WPtbF5bL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// incentivos devuelve cuantas misiones completo cada donante en el mes.\n// aca se ordena, se corta en los 10 primeros y se marca el top 3\nconst periodo = $('Definir periodo').first().json.periodo;\n\nconst donantes = $input.all()\n  .map(item => item.json)\n  .filter(d => d && d.donanteId != null && d.misionesCompletadas > 0);\n\nconst top = donantes\n  .sort((a, b) => b.misionesCompletadas - a.misionesCompletadas || a.donanteId - b.donanteId)\n  .slice(0, 10)\n  .map(d => ({\n    donanteId: d.donanteId,\n    nombre: d.nombreCompleto,\n    misionesCumplidas: d.misionesCompletadas\n  }));\n\nreturn [{ json: { periodo, top, top3: top.slice(0, 3) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        880
+      ],
+      "id": "31fece53-2833-44bf-a4b0-c0562109fff4",
+      "name": "Calcular Ranking2"
+    },
+    {
+      "parameters": {
+        "content": "## Ranking mensual\n1. El dia 1 a las 00:05 se toma el mes que se cerro (el anterior). Para probar a mano con el mes en curso: MES_ACTUAL = true en \"Definir periodo\" y despues volverlo a false.\n2. Pide un token a auth como servicio n8n-service.\n3. Incentivos devuelve las misiones completadas por donante en ese mes.\n4. Se ordena, top 10, top 3 destacado.\n5. Se guarda en incentivos: es el ranking que ve el panel de admin.\n6. Copia opcional en Google Sheets.\n\nEl secreto de n8n-service esta en el body de \"Pedir token\".",
+        "height": 260,
+        "width": 460
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        560
+      ],
+      "id": "a5c9f388-efc5-4a23-bc3a-0e4b5e9f2daf",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ranking",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -832,
+        1080
+      ],
+      "id": "278f8bfc-6812-4696-b456-28cf7432a271",
+      "name": "Ranking a demanda",
+      "webhookId": "1caf39dc-c10f-4057-aa88-7909e9687ea4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Generar imagen IA (Pollinations)": {
+      "main": [
+        [
+          {
+            "node": "Subir imagen a Mastodon1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Imagen de respaldo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Imagen de respaldo": {
+      "main": [
+        [
+          {
+            "node": "Subir imagen a Mastodon1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Codigo JS1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Codigo JS1": {
+      "main": [
+        [
+          {
+            "node": "Generar imagen IA (Pollinations)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir imagen a Mastodon1": {
+      "main": [
+        [
+          {
+            "node": "Subir posteo completo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada mes (dia 1)": {
+      "main": [
+        [
+          {
+            "node": "Definir periodo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Definir periodo": {
+      "main": [
+        [
+          {
+            "node": "Pedir token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir token": {
+      "main": [
+        [
+          {
+            "node": "Misiones del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Misiones del mes": {
+      "main": [
+        [
+          {
+            "node": "Calcular Ranking2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar ranking en incentivos": {
+      "main": [
+        [
+          {
+            "node": "Filas para la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filas para la planilla": {
+      "main": [
+        [
+          {
+            "node": "Copia en Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular Ranking2": {
+      "main": [
+        [
+          {
+            "node": "Guardar ranking en incentivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ranking a demanda": {
+      "main": [
+        [
+          {
+            "node": "Definir periodo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2b99deb6-c973-41d5-8cd3-0d84bd42a2ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "adfb0d05ec17fadb9e820aa270327f3e55fe479e9c5b70008ae408fa5c333fd8"
+  },
+  "id": "eUSRo76ibu8INxMs",
+  "tags": []
+}

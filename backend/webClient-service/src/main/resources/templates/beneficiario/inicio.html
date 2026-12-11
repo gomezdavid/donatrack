@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/beneficiario :: layout(
+          'Panel Beneficiario',
+          'inicio',
+          ~{::main},
+          true
+      )}">
+
+<main class="dashboard-content">
+
+    <header class="dashboard-header">
+        <h1 class="dashboard-welcome" th:text="'¡Bienvenido! ' + ${beneficiario.razon}">
+            ¡Bienvenido! Comedor Comunitario
+        </h1>
+        <p class="dashboard-subtitle">Seguimiento de tus entregas activas</p>
+    </header>
+
+
+    <div th:replace="~{commons/mapa :: mapa(${camiones}, ${casas}, @{/beneficiario/camiones/posiciones})}"></div>
+
+
+    <section class="dashboard-section"
+             th:with="hayPedidos=${camiones != null and !camiones.?[pedidos() != null and !pedidos().isEmpty()].isEmpty()}">
+        <h2 class="dashboard-section-title">Tus entregas activas</h2>
+
+        <div class="gallery-grid" th:if="${hayPedidos}">
+
+            <th:block th:each="c : ${camiones}" th:if="${c.pedidos() != null}">
+                <article class="gallery-item"
+                         th:each="p : ${c.pedidos()}"
+                         th:attr="data-id=${p.id()}">
+                    <span class="status-tag" data-status="EnTraslado">En traslado</span>
+
+                    <div class="gallery-caption">
+                        <div class="code-row">
+                            <span class="code-value" th:text="'#' + ${p.id()}">#12</span>
+                            <button type="button" class="copy-button copy-button-sm"
+                                    th:attr="data-copy-code=${'#' + p.id()},
+                                         aria-label=${'Copiar código #' + p.id()},
+                                         title=${'Copiar código #' + p.id()}">
+                                <span aria-hidden="true">⧉</span>
+                            </button>
+                        </div>
+
+                        <p class="gallery-entity">
+                            <span th:text="${p.nombre() ?: 'Sin categoría'}">Arroz</span>
+                            <span aria-hidden="true"> · </span>
+                            <span data-number th:text="${p.cantidad()}">20</span>
+                        </p>
+
+                        <p class="gallery-entity" th:text="'Camión ' + ${c.patente() ?: 'sin patente'}">Camión AB123CD</p>
+
+                        <div class="donation-actions">
+                            <a class="btn-primary btn-sm" th:href="@{/beneficiario/confirmar(codigo=${p.id()})}">Confirmar recepción</a>
+                            <a class="btn-ghost btn-sm" th:href="@{/beneficiario/confirmar(codigo=${p.id()}, opcion='no-recibida')}">No la recibí</a>
+                        </div>
+                    </div>
+                </article>
+            </th:block>
+        </div>
+
+        <p class="map-empty" th:unless="${hayPedidos}">No tenés entregas activas por el momento.</p>
+    </section>
+</main>
+</html>

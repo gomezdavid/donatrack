@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: logistica-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    # los mismos valores locales que el rabbit del docker-compose (ya no es guest/guest)
+    username: ${SPRING_RABBITMQ_USERNAME:donatrack}
+    password: ${SPRING_RABBITMQ_PASSWORD:donatrack-local-rabbit-password}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/logistica}
+server:
+  port: 8083
+donatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      inicio-ruta: logistica.inicio-ruta
+      entrega-realizada: logistica.entrega-realizada
+      entrega-no-satisfactoria: logistica.entrega-no-satisfactoria
+
+app:
+  route-generator:
+    url: https://api-ddsi-route-generator.dds.apps.disilab.ar
+    api-key: ${ROUTE_GENERATOR_API_KEY}
+  webhook:
+    # en render sale sola de la url publica del servicio (RENDER_EXTERNAL_URL)
+    callback-url: ${CALLBACK_URL:${RENDER_EXTERNAL_URL:http://localhost:8083}/api/webhook}
+    client-secret: ${WEBHOOK_CLIENT_SECRET}
+    warehouse:
+      id: "DEPOSITO_CAMPUS"
+      direccion: "Mozart 2300, CABA (Sede Campus)"
+      latitud: -34.6592
+      longitud: -58.4678
+
+# registro en eureka (bonus entrega 6). Apagado por defecto; en docker se prende con EUREKA_ENABLED=true.
+# Solo se anota para que el gateway lo encuentre: entre servicios se siguen usando las urls fijas
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    fetch-registry: false
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP:false}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30

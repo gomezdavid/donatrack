@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Mapa de Donaciones', 'mapa', ~{::main})}">
+<main class="content" id="main-content">
+
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <p class="hero-eyebrow">Mapa</p>
+            <h1 class="page-title">Mapa de Donaciones Entregadas</h1>
+            <p class="text-body page-subtitle">
+                Explora las donaciones que han sido entregadas a entidades beneficiarias.
+            </p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <div th:replace="~{commons/mapa :: mapa(${camiones}, ${casas}, ${null})}"></div>
+    </section>
+</main>
+</html>

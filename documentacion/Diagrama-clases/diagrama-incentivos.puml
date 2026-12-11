@@ -1,0 +1,139 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+rectangle "Sistema Incentivos" {
+
+class Donante {
+    - nombre : String
+    - apellido : String
+    - contactoDefault : String
+    - destinatarioId : Long
+    - donaciones : List<SubDonacion>
+    - metricas : MetricasDonacion
+    - ultimaInteraccion : LocalDateTime
+    - insignias : List<Insignia>
+    - progresos : List<ProgresoMision>
+    - categoriaActualIdx : Integer
+}
+
+class SubDonacion {
+    - donante : Donante
+    - fecha : LocalDateTime
+    - cantidad : Double
+    - categoria : String
+    - subCategoria : String
+    - estado : EstadoDonacion
+    - beneficiarioAsignadoId : Long
+}
+
+enum EstadoDonacion {
+    Deposito,
+    Asignado,
+    ListoEntrega,
+    EnTraslado,
+    Entregado,
+    EntregaFallida,
+    Vencido
+}
+
+class MetricasDonacion {
+	- id : Long
+    - historialDonaciones : Set<Long>
+    - organizacionesAyudadas : Set<Long>
+    - donacionesPorPeriodo : Map<YearMonth, Set<Long>>
+}
+
+class Ranking {
+    - periodo : YearMonth
+    - top : List<RankingEntry>
+}
+
+class RankingEntry {
+    - ranking : Ranking
+    - donanteId : Long
+    - nombre : String
+	- misionesCumplidas : Integer
+}
+
+class DefinicionCategoria {
+    - nombre : String
+    - misiones : List<DefinicionMision>
+}
+
+class DefinicionMision {
+    - nombre : String
+    - descripcion : String
+    - objetivo : Integer
+    - tipoProgreso : TipoProgreso
+    - categoria : DefinicionCategoria
+}
+
+class Insignia {
+    - donante : Donante
+    - nombre : String
+    - descripcionMision : String
+    - fechaObtenida : LocalDateTime
+    - visible : Boolean
+}
+
+class ProgresoCategoria {
+	- definicion : DefinicionCategoria
+    - progresos : List<ProgresoMision>
+    - indiceActual : Integer
+}
+
+class ProgresoCompletitud {
+    - categoriasDonadas : Set<String>
+}
+
+class ProgresoDonacionesExitosas {
+	- idsEntregadas : Set<Long>
+}
+
+class ProgresoHabilDonador {
+	- mejorMarca : Double
+}
+
+abstract class ProgresoMision {
+    - donante : Donante
+    # definicion : DefinicionMision
+    # fechaCompletado : LocalDateTime
+}
+
+class ProgresoRacha {
+	- mesesConDonacion : Set<YearMonth>
+}
+
+enum TipoProgreso {
+    COMPLETITUD,
+    RACHA,
+    HABIL_DONADOR,
+    DONACIONES_EXITOSAS
+}
+
+ProgresoCategoria --> DefinicionCategoria
+ProgresoCategoria --> "*" ProgresoMision
+
+ProgresoMision <|-- ProgresoCompletitud
+ProgresoMision <|-- ProgresoDonacionesExitosas
+ProgresoMision <|-- ProgresoHabilDonador
+ProgresoMision <|-- ProgresoRacha
+ProgresoMision --> DefinicionMision
+
+Donante ..> ProgresoCategoria
+
+DefinicionCategoria <--> "*" DefinicionMision
+
+Ranking --> "*" RankingEntry
+
+
+MetricasDonacion <-- Donante
+
+Donante <--> "*" ProgresoMision
+
+
+SubDonacion "*" <-> Donante
+Insignia "*" <--> Donante
+
+}
+@enduml

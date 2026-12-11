@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org" th:fragment="layout(title, activeSection, content, usesMap)">
+<head th:replace="~{fragments/beneficiario-head :: head(${title}, ${usesMap})}"></head>
+<body>
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+<div class="dashboard-shell">
+    <div class="sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <div th:replace="~{fragments/beneficiario-sidebar :: sidebar(${activeSection})}"></div>
+
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="topbar-left">
+<!--                <button type="button" class="icon-button sidebar-toggle" data-sidebar-toggle aria-label="Abrir menú" title="Abrir menú" aria-expanded="false" aria-controls="dashboard-sidebar">-->
+<!--                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>-->
+<!--                </button>-->
+            </div>
+            <div class="topbar-right">
+                <a th:href="@{/beneficiario/notificaciones}" class="icon-button" aria-label="Notificaciones" title="Notificaciones">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                </a>
+                <a th:href="@{/beneficiario/perfil}" class="icon-button avatar-button" aria-label="Mis datos" title="Mis datos">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </a>
+            </div>
+        </header>
+
+        <main id="main-content" th:replace="${content}">
+            Contenido del panel
+        </main>
+    </div>
+</div>
+
+<div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+<div th:replace="~{fragments/alerts :: alerts}"></div>
+<th:block th:replace="~{fragments/beneficiario-scripts :: scripts(${usesMap})}"></th:block>
+</body>
+</html>

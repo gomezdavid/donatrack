@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+
+
+<div class="card-panel" th:fragment="contrasena(base)" style="max-width: 800px; gap: 1rem;">
+    <div>
+        <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--foreground);">Cambiar contraseña</h2>
+        <p class="form-helper" style="margin-top: 0.25rem;">
+            Si te dieron una contraseña temporal (en el depósito o por mail), cambiala por una tuya.
+        </p>
+    </div>
+    <form method="post" th:action="@{${base + '/contrasena'}}"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+        <div class="form-field">
+            <label class="form-label" for="contrasena-actual">Contraseña actual</label>
+            <input type="password" id="contrasena-actual" name="actual" class="form-input" required autocomplete="current-password">
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="contrasena-nueva">Nueva</label>
+            <input type="password" id="contrasena-nueva" name="nueva" class="form-input" required minlength="6" autocomplete="new-password">
+        </div>
+        <div class="form-field">
+            <label class="form-label" for="contrasena-repetida">Repetir la nueva</label>
+            <input type="password" id="contrasena-repetida" name="repetida" class="form-input" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary">Cambiar contraseña</button>
+    </form>
+</div>
+</html>

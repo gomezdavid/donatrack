@@ -1,0 +1,153 @@
+# Deploy en AWS: una EC2 con docker compose + la base MySQL en RDS.
+# Va encima del docker-compose.yml de siempre, que no se toca (ver infra/aws/deploy.sh):
+#   docker compose -f docker-compose.yml -f infra/aws/docker-compose.aws.yml up -d
+# Que cambia respecto de local:
+#   - mysql no se levanta: los 4 servicios con base usan RDS (DB_HOST, DB_USER, DB_PASSWORD)
+#   - caddy publica el webclient, el webhook de logistica y grafana por https (80 y 443)
+#   - los secretos y las urls publicas salen del .env del servidor, sin valores por defecto
+#   - las jvm van con tope de 512 MB y flags que bajan la memoria nativa (medido: ~2,3 GB las 9)
+
+x-jvm: &jvm
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+  # glibc abre una arena de malloc por hilo; con 2 alcanza y no se come la memoria del contenedor
+  MALLOC_ARENA_MAX: "2"
+  JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET en el .env}
+  METRICS_PASSWORD: ${METRICS_PASSWORD:?falta METRICS_PASSWORD en el .env}
+
+# los 9 servicios java arrancan juntos en 2 cpu y tardan hasta ~2 minutos (medido en la EC2).
+# con el start_period de 30-40s del compose, autoheal los reiniciaba en pleno arranque
+x-arranque: &arranque
+  start_period: 180s
+
+x-rds: &rds
+  DB_HOST: ${DB_HOST:?falta DB_HOST (endpoint de RDS) en el .env}
+  DB_PORT: ${DB_PORT:-3306}
+  DB_USER: ${DB_USER:?falta DB_USER en el .env}
+  DB_PASSWORD: ${DB_PASSWORD:?falta DB_PASSWORD en el .env}
+
+services:
+  # la base es RDS; con --profile mysql-local se puede levantar igual para probar
+  mysql:
+    profiles: ["mysql-local"]
+
+  caddy:
+    image: caddy:2.10
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?falta PUBLIC_HOST en el .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infra/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      # los certificados quedan en el volumen: si se pierden, let's encrypt limita cuantos se piden por semana
+      - caddy-data:/data
+      - caddy-config:/config
+      # estado del deploy automatico, se ve en https://<PUBLIC_HOST>/deploy
+      - ${HOME:-/home/ubuntu}/deploy-estado:/srv/deploy-estado:ro
+    # para llegar a servicios-web.py, que corre en la ec2 (https://<PUBLIC_HOST>/servicios)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.${PUBLIC_HOST}/
+
+  auth-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    depends_on: !override
+      notificaciones-service:
+        condition: service_started
+    environment:
+      <<: [*jvm, *rds]
+      DONATRACK_ADMIN_PASSWORD: ${DONATRACK_ADMIN_PASSWORD:?falta DONATRACK_ADMIN_PASSWORD en el .env}
+      # cada servicio se presenta ante auth con su SERVICE_SECRET; auth tiene la lista para validarlos.
+      # el de n8n queda el del repo porque el workflow lo lleva escrito (n8n no se publica)
+      DONACIONES_SERVICE_SECRET: ${DONACIONES_SERVICE_SECRET:?falta DONACIONES_SERVICE_SECRET}
+      INCENTIVOS_SERVICE_SECRET: ${INCENTIVOS_SERVICE_SECRET:?falta INCENTIVOS_SERVICE_SECRET}
+      LOGISTICA_SERVICE_SECRET: ${LOGISTICA_SERVICE_SECRET:?falta LOGISTICA_SERVICE_SECRET}
+      NOTIFICACIONES_SERVICE_SECRET: ${NOTIFICACIONES_SERVICE_SECRET:?falta NOTIFICACIONES_SERVICE_SECRET}
+      WEBCLIENT_SERVICE_SECRET: ${WEBCLIENT_SERVICE_SECRET:?falta WEBCLIENT_SERVICE_SECRET}
+
+  notificaciones-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    depends_on: !override
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: [*jvm, *rds]
+      SERVICE_SECRET: ${NOTIFICACIONES_SERVICE_SECRET:?falta NOTIFICACIONES_SERVICE_SECRET}
+
+  incentivos-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    depends_on: !override
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: [*jvm, *rds]
+      SERVICE_SECRET: ${INCENTIVOS_SERVICE_SECRET:?falta INCENTIVOS_SERVICE_SECRET}
+
+  donaciones-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    depends_on: !override
+      media-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      notificaciones-service:
+        condition: service_started
+    environment:
+      <<: [*jvm, *rds]
+      SERVICE_SECRET: ${DONACIONES_SERVICE_SECRET:?falta DONACIONES_SERVICE_SECRET}
+      DONATRACK_CLIENTE_WEB_URL: https://${PUBLIC_HOST}
+
+  logistica-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    environment:
+      <<: *jvm
+      SERVICE_SECRET: ${LOGISTICA_SERVICE_SECRET:?falta LOGISTICA_SERVICE_SECRET}
+      DONATRACK_CLIENTE_WEB_URL: https://${PUBLIC_HOST}
+      # caddy manda /api/webhook directo a logistica
+      CALLBACK_URL: https://${PUBLIC_HOST}/api/webhook
+      ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY:?falta ROUTE_GENERATOR_API_KEY (la da la catedra)}
+      WEBHOOK_CLIENT_SECRET: ${WEBHOOK_CLIENT_SECRET:?falta WEBHOOK_CLIENT_SECRET}
+
+  media-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    environment:
+      <<: *jvm
+
+  webclient-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    environment:
+      <<: *jvm
+      SERVICE_SECRET: ${WEBCLIENT_SERVICE_SECRET:?falta WEBCLIENT_SERVICE_SECRET}
+      # detras de caddy todo es https: la cookie de sesion solo viaja cifrada
+      SESSION_COOKIE_SECURE: "true"
+      GOOGLE_REDIRECT_URI: https://${PUBLIC_HOST}/login/oauth2/code/google
+
+  discovery-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    environment:
+      <<: *jvm
+
+  gateway-service:
+    mem_limit: 512m
+    healthcheck: *arranque
+    environment:
+      <<: *jvm
+
+volumes:
+  caddy-data:
+  caddy-config:

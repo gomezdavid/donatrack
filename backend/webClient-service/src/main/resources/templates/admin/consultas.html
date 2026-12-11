@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout('Consultas', ${activeSection}, ~{::main})}">
+<main>
+    <!-- consultas por graphql: las columnas tildadas son los campos que se le piden al servicio -->
+    <section class="admin-section" id="section-consultas">
+        <div class="panel-grid">
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    Consultar
+                    <nav class="metrics-toolbar" aria-label="Qué consultar">
+                        <a th:each="f : ${fuentes}"
+                           class="page-btn"
+                           th:classappend="${f.clave == fuente} ? 'active'"
+                           th:attr="aria-current=${f.clave == fuente} ? 'page'"
+                           th:href="@{/admin/consultas(fuente=${f.clave})}"
+                           th:text="${f.titulo}">Subdonaciones</a>
+                    </nav>
+                </div>
+                <div class="panel-card-body">
+                    <form th:action="@{/admin/consultas}" method="get" autocomplete="off">
+                        <input type="hidden" name="fuente" th:value="${fuente}"/>
+                        <input type="hidden" name="page" value="0"/>
+
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:0.75rem;">
+                            <div class="form-field">
+                                <label class="form-label" for="consulta-estado">Estado</label>
+                                <select class="form-input" id="consulta-estado" name="estado">
+                                    <option value="">Todos</option>
+                                    <option th:each="e : ${estados}" th:value="${e.key}" th:text="${e.value}"
+                                            th:selected="${e.key == estadoActual}">En depósito</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="consulta-desde">Alta desde</label>
+                                <input type="date" class="form-input" id="consulta-desde" name="fechaDesde" th:value="${fechaDesde}">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="consulta-hasta">Alta hasta</label>
+                                <input type="date" class="form-input" id="consulta-hasta" name="fechaHasta" th:value="${fechaHasta}">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="consulta-texto">Buscar</label>
+                                <input type="text" class="form-input" id="consulta-texto" name="texto" maxlength="100"
+                                       th:value="${texto}"
+                                       th:placeholder="${fuente == 'entregas'} ? 'Dirección o código' : 'Donante, subcategoría o donación'">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="consulta-size">Mostrar</label>
+                                <select class="form-input" id="consulta-size" name="size">
+                                    <option th:each="t : ${tamanos}" th:value="${t}" th:text="${t}"
+                                            th:selected="${t == resultado.tamanoPag()}">10</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <fieldset class="form-field" style="border:1px solid var(--border);border-radius:0.5rem;padding:0.75rem;margin:0.75rem 0;">
+                            <legend class="form-label" style="padding:0 0.25rem;">Columnas</legend>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem 1rem;">
+                                <label th:each="c : ${columnasDisponibles}" style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.875rem;">
+                                    <input type="checkbox" name="columnas" th:value="${c.clave()}"
+                                           th:checked="${#lists.contains(columnasElegidas, c.clave())}">
+                                    <span th:text="${c.titulo()}">Estado</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <button type="submit" class="btn-primary btn-inline">Consultar</button>
+                    </form>
+
+                    <div class="form-alert error" th:if="${resultado.error() != null}" th:text="${resultado.error()}">
+                        No se pudo hacer la consulta
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th th:each="c : ${resultado.columnas()}" th:text="${c.titulo()}">Id</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fila : ${resultado.filas()}">
+                                    <td th:each="celda : ${fila}" th:text="${celda}"
+                                        th:classappend="${celda == '—'} ? 'muted-cell'">12</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(resultado.filas())}">
+                                    <td th:colspan="${#lists.size(resultado.columnas())}" class="empty-row">No hay resultados para esta consulta</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <nav class="pagination" th:if="${resultado.totalPag() > 1}" aria-label="Paginación de la consulta">
+                        <a class="page-btn" th:if="${resultado.numeroPag() > 0}"
+                           th:href="@{/admin/consultas(fuente=${fuente}, columnas=${columnasElegidas}, estado=${estadoActual}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta}, texto=${texto}, page=${resultado.numeroPag() - 1}, size=${resultado.tamanoPag()})}">‹</a>
+
+                        <th:block th:each="p : ${ventana}">
+                            <span class="page-dots" th:if="${p == null}">…</span>
+                            <a th:if="${p != null}"
+                               class="page-btn"
+                               th:classappend="${p == resultado.numeroPag()} ? 'active'"
+                               th:attr="aria-current=${p == resultado.numeroPag()} ? 'page'"
+                               th:href="@{/admin/consultas(fuente=${fuente}, columnas=${columnasElegidas}, estado=${estadoActual}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta}, texto=${texto}, page=${p}, size=${resultado.tamanoPag()})}"
+                               th:text="${p + 1}">1</a>
+                        </th:block>
+
+                        <a class="page-btn" th:if="${resultado.numeroPag() + 1 < resultado.totalPag()}"
+                           th:href="@{/admin/consultas(fuente=${fuente}, columnas=${columnasElegidas}, estado=${estadoActual}, fechaDesde=${fechaDesde}, fechaHasta=${fechaHasta}, texto=${texto}, page=${resultado.numeroPag() + 1}, size=${resultado.tamanoPag()})}">›</a>
+                    </nav>
+
+                    <details style="margin-top:0.75rem;">
+                        <summary class="form-label" style="cursor:pointer;">Consulta GraphQL enviada</summary>
+                        <pre style="white-space:pre-wrap;font-size:0.8rem;background:var(--muted);border-radius:0.5rem;padding:0.75rem;margin-top:0.5rem;"
+                             th:text="${resultado.consulta()}">query { ... }</pre>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

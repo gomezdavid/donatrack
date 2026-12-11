@@ -1,0 +1,129 @@
+@startuml
+allowmixing
+
+rectangle "logistica-service" {
+
+' ── Entidades de dominio ──────────────────────────────────
+
+class Camion {
+    - id : Long
+    - idUsuario : Long
+    - patente : String
+
+    - capacidadVolumenM3 : Double
+    - altura : Double
+    - capacidadCargaKg : Double
+
+    - dispositivo : DispositivoUbicacion
+    - estado : EstadoCamion
+
+}
+
+class UbicacionCamion {
+    - camionId: String
+    - lalitud : Double
+    - longitud : Double
+    - velocidad : Double
+    - timestamp : LocalDateTime
+}
+
+class Ruta {
+    - id : Long
+    - assignedRouteId : String
+
+    - camion : Camion
+    - estado : EstadoRuta
+
+    - fecha : LocalDate
+    - horarioEstimadoInicio : LocalDateTime
+    - horarioEstimadoFin : LocalDateTime
+
+    - distanciaTotalKm : Double
+    - duracionTotalMins : Integer
+
+    - destinos : List<Destino>
+
+    + iniciarRecorrido() : void
+    + completar() : void
+}
+
+enum EstadoRuta {
+    PLANIFICADA
+    EN_CURSO
+    COMPLETADA
+}
+
+class Destino {
+    - orden : Integer
+    - horarioEstimadoLlegada : LocalDateTime
+    - entrega : Entrega
+}
+
+class Entrega {
+    - id : Long
+    - deliveryCode : String
+
+    - direccion : String
+    - latitud : Double
+    - longitud : Double
+
+    - cantidad : Double
+    - pesoKg : Double
+    - volumenM3 : Double
+
+    - estado : EstadoEntrega
+    - camionResponsableId : String
+    - imagen : String
+
+    + confirmarRecepcion(camionId) : void
+    + marcarNoRecibida() : void
+    + devolverADeposito() : void
+}
+
+enum EstadoEntrega {
+    ASIGNADA
+    EN_TRASLADO
+    ENTREGADA
+    NO_RECIBIDA
+    PENDIENTE
+}
+
+class PlanificacionRuta {
+    - id : Long
+    - requestId : String
+
+    - fechaPlanificacion : LocalDate
+    - fechaSolicitud : LocalDateTime
+    - fechaRespuesta : LocalDateTime
+
+    - deliveryCodes : List<String>
+    - deliveriesNoAsignadas : List<String>
+    - estado : EstadoPlanificacion
+
+
+    + completarPlanificacion() : void
+}
+
+enum EstadoPlanificacion {
+    PENDIENTE
+    COMPLETADA
+    FALLIDA
+}
+
+
+
+' ── Relaciones internas ───────────────────────────────────
+
+Ruta --> "*" Destino
+Ruta --> EstadoRuta
+
+Destino --> "*" Entrega
+Entrega --> EstadoEntrega
+
+PlanificacionRuta --> EstadoPlanificacion
+UbicacionCamion "*" --> "1" Camion
+
+
+
+
+@enduml

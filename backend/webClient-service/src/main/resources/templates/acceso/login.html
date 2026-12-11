@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Acceso — DonaTrack', 'acceso', ~{::main})}">
+<main>
+    <div class="access-wrap">
+        <div class="access-blobs">
+            <div class="blob access-blob-green"></div>
+            <div class="blob access-blob-red"></div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+
+                <div class="auth-view">
+                    <div class="auth-header-login">
+                        <h1 class="auth-title">Iniciar Sesión</h1>
+                        <p class="auth-subtitle">Accedé a tu cuenta de DonaTrack</p>
+                    </div>
+
+                    <div th:if="${param.registro != null and param.registro[0] == 'true'}"
+                         style="background-color: #dcfce7; border: 1px solid #22c55e; color: #166534; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.875rem;">
+                        Tu cuenta fue creada. Iniciá sesión para continuar.
+                    </div>
+
+                    <div class="google-error" role="alert" th:if="${param.vencida != null}">
+                        La página estuvo abierta mucho tiempo y la sesión venció. Probá de nuevo.
+                    </div>
+
+                    <div class="google-error" role="alert" th:if="${param.unauthorized != null}">
+                        Iniciá sesión para acceder a esa sección.
+                    </div>
+
+                    <div class="google-error" role="alert"
+                         th:if="${errorGoogle != null or param.google != null}"
+                         th:switch="${param.google != null ? param.google[0] : ''}">
+                        <span th:case="'cancelado'">Cancelaste el ingreso con Google.</span>
+                        <span th:case="'vencido'">El ingreso con Google se cortó a mitad de camino. Probá de nuevo.</span>
+                        <span th:case="'no-configurado'">El ingreso con Google no está configurado en este servidor.</span>
+                        <span th:case="*" th:text="${errorGoogle}">No pudimos entrar con Google.</span>
+                    </div>
+
+                    <form class="auth-form-login"
+                          autocomplete="off"
+                          th:action="@{/acceso/login}"
+                          method="post">
+
+                        <div class="form-field">
+                            <label class="form-label" for="username">Usuario</label>
+                            <input
+                                    id="username"
+                                    name="username"
+                                    type="text"
+                                    class="form-input"
+                            />
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label" for="password">Contraseña</label>
+
+                            <div class="password-wrapper">
+                                <input
+                                        id="password"
+                                        name="password"
+                                        type="password"
+                                        placeholder="••••••••"
+                                        class="form-input"
+                                />
+
+                                <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-password-toggle
+                                        aria-label="Mostrar contraseña"
+                                        title="Mostrar contraseña">
+                                    <!-- mismo SVG de ojo -->
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="forgot-row">
+                            <a href="#" class="forgot-link">
+                                ¿Olvidaste tu contraseña?
+                            </a>
+                        </div>
+
+                        <button type="submit" class="btn-primary mt-2">
+                            Iniciar Sesión
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="15"
+                                 height="15"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M5 12h14"/>
+                                <path d="m12 5 7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <div th:replace="~{fragments/google :: boton('Continuar con Google')}"></div>
+
+                    <p class="auth-switch-login">
+                        ¿No tenés cuenta?
+                        <a th:href="@{/acceso/register/donante?clear}" class="switch-button">
+                            Registrate aquí
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+
+            <p class="auth-caption">
+                DonaTrack · Gestión y Trazabilidad de Donaciones
+            </p>
+        </div>
+    </div>
+    <script th:src="@{/js/access/login.js}"></script>
+</main>
+
+</html>

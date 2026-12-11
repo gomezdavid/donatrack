@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<body>
+<div th:fragment="pickerSearch(title, query)" class="form-field picker">
+    <div class="picker-search">
+        <input type="search" th:name="${#strings.toLowerCase(title) + '.nombre'}" class="form-input" autocomplete="off"
+               data-autofocus-if-filtered
+               th:placeholder="'Buscar ' + ${#strings.toLowerCase(title)} + '...'"
+               th:aria-label="'Buscar ' + ${#strings.toLowerCase(title)}"
+               th:value="${query.nombre()}" />
+        <button type="submit" th:name="${#strings.toLowerCase(title) + '.pag'}" value="1" class="btn-primary btn-inline">Buscar</button>
+    </div>
+</div>
+
+<div th:fragment="pickerPager(title, pagina, query)" class="picker-pager"
+     th:if="${pagina.totalPag() > 1 && query.pagina() != -1}">
+    <button type="submit" th:name="${#strings.toLowerCase(title) + '.pag'}" th:value="${query.pagina() - 1}"
+            class="picker-page-btn" th:disabled="${query.pagina() <= 1}"
+            aria-label="Página anterior">&lt;</button>
+    <span th:text="${query.pagina()} + ' / ' + ${pagina.totalPag()}">1 / 3</span>
+    <button type="submit" th:name="${#strings.toLowerCase(title) + '.pag'}" th:value="${query.pagina() + 1}"
+            class="picker-page-btn" th:disabled="${query.pagina() >= pagina.totalPag()}"
+            aria-label="Página siguiente">&gt;</button>
+</div>
+
+<div th:fragment="picker(title, pagina, elemento, query)"
+     class="form-field picker">
+    <span class="form-label" th:text="${title}">Elemento</span>
+
+    <div class="picker-selected" th:if="${elemento != null}">
+        <span th:text="${elemento.nombre()}">Objeto</span>
+        <button type="submit" th:name="${#strings.toLowerCase(title) + '.id'}" value="-1" class="picker-clear"
+                th:aria-label="'Cambiar ' + ${#strings.toLowerCase(title)}">x</button>
+    </div>
+
+    <th:block th:if="${elemento == null}">
+        <div th:replace="~{commons/picker :: pickerSearch(${title}, ${query})}"></div>
+
+        <ul class="picker-results">
+            <li th:each="e : ${pagina.elementos()}">
+                <button type="submit" th:name="${#strings.toLowerCase(title) + '.id'}" th:value="${e.id()}"
+                        class="picker-option" th:text="${e.nombre()}">Objeto</button>
+            </li>
+        </ul>
+        <p class="form-helper" th:if="${#lists.isEmpty(pagina.elementos())}">Sin resultados.</p>
+
+        <div th:replace="~{commons/picker :: pickerPager(${title}, ${pagina}, ${query})}"></div>
+    </th:block>
+</div>
+</body>
+</html>

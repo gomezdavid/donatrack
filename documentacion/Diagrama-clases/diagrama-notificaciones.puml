@@ -1,0 +1,126 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+rectangle "Sistema notificaciones"{
+
+/'------------------------'/
+/'       RELACIONES       '/
+/'------------------------'/
+
+Notificacion --> Destinatario
+Destinatario --> "*" Contacto
+Contacto --> MedioNotificacion
+
+NotificadorMail ..|> NotificadorInterface
+NotificadorSMS ..|> NotificadorInterface
+NotificadorWhatsapp ..|> NotificadorInterface
+
+NotificadorMail --> EnviadorMail
+NotificadorSMS --> EnviadorSMS
+NotificadorWhatsapp --> EnviadorWhatsapp
+
+EnviadorMailJava ..|> EnviadorMail
+EnviadorTwilioSMS ..|> EnviadorSMS
+EnviadorTwilioWhatsapp ..|> EnviadorWhatsapp
+
+NotificadorInterface ..> Notificacion
+
+/'------------------------'/
+/'    ENUMS               '/
+/'------------------------'/
+
+enum MedioNotificacion {
+    SMS
+    WHATSAPP
+    EMAIL
+}
+
+enum EstadoNotificacion {
+    ENVIADA
+    CANCELADA
+    ENPROCESO
+    PENDIENTE
+}
+
+/'------------------------'/
+/'    INTERFACES          '/
+/'------------------------'/
+
+interface NotificadorInterface {
+    + Notificar(Notificacion) : void
+}
+
+interface EnviadorMail {
+    + enviar(para: String, asunto: String, cuerpo: String) : void
+}
+
+interface EnviadorSMS {
+    + enviar(para: String, cuerpo: String) : void
+}
+
+interface EnviadorWhatsapp {
+    + enviar(para: String, cuerpo: String) : void
+}
+
+/'------------------------'/
+/'       CLASES           '/
+/'------------------------'/
+
+class Destinatario {
+    - id : Long
+    - contactos : List<Contacto>
+    - contactoPredeterminado : Contacto
+}
+
+class Contacto {
+    - medioNotificacion : MedioNotificacion
+    - descripcion : String
+    - identificador : String
+}
+
+class Notificacion {
+    - id : Long
+    - mensaje : String
+    - destinatario : Destinatario
+    - estadoNotificacion : EstadoNotificacion
+    - historialEstado : List<HistorialNotificacion>
+    - fecha : LocalDateTime
+    + actualizarEstado(EstadoNotificacion, String) : void
+}
+
+Notificacion --> EstadoNotificacion
+Notificacion --> "*" HistorialNotificacion
+HistorialNotificacion --> EstadoNotificacion
+
+class HistorialNotificacion {
+    - timeStamp : LocalDateTime
+    - estado : EstadoNotificacion
+    - descripcion : String
+}
+
+class NotificadorMail {
+    + Notificar(Notificacion) : void
+}
+
+class NotificadorSMS {
+    + Notificar(Notificacion) : void
+}
+
+class NotificadorWhatsapp {
+    + Notificar(Notificacion) : void
+}
+
+class EnviadorMailJava {
+    + enviar(para: String, asunto: String, cuerpo: String) : void
+}
+
+class EnviadorTwilioSMS {
+    + enviar(para: String, cuerpo: String) : void
+}
+
+class EnviadorTwilioWhatsapp {
+    + enviar(para: String, cuerpo: String) : void
+}
+
+}
+@enduml

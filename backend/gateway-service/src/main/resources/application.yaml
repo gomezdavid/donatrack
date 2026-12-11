@@ -1,0 +1,145 @@
+server:
+  port: 8090
+  # tomcat saca la ip real del cliente de X-Forwarded-For, pero solo le cree a quien le habla desde una
+  # red interna (el webclient, la red de docker, el balanceador de render). Con eso trabaja el rate limit.
+  # Si hiciera falta sumar otra red: SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES (regex)
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: gateway-service
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      # que el gateway no abra las subidas de archivos: el cuerpo tiene que llegar intacto al servicio
+      enabled: false
+  http:
+    clients:
+      connect-timeout: ${GATEWAY_CONNECT_TIMEOUT:5s}
+      # la importacion de csv de donaciones tarda: no cortarla antes que el webclient
+      read-timeout: ${GATEWAY_READ_TIMEOUT:60s}
+  cloud:
+    discovery:
+      # con el discovery reactivo el balanceador mezcla las instancias de eureka con las fijas de abajo;
+      # con el bloqueante se usa la primera fuente que tenga instancias (eureka y despues las fijas)
+      reactive:
+        enabled: false
+      client:
+        simple:
+          # sin eureka (EUREKA_ENABLED=false) el gateway igual anda con las urls de siempre
+          order: 1
+          instances:
+            auth-service:
+              - uri: ${AUTH_SERVICE_URL:http://${AUTH_SERVICE_HOST:localhost}:8085}
+            donaciones-service:
+              - uri: ${DONACIONES_SERVICE_URL:http://${DONACIONES_SERVICE_HOST:localhost}:8080}
+            notificaciones-service:
+              - uri: ${NOTIFICACIONES_SERVICE_URL:http://${NOTIFICACIONES_SERVICE_HOST:localhost}:8081}
+            incentivos-service:
+              - uri: ${INCENTIVOS_SERVICE_URL:http://${INCENTIVOS_SERVICE_HOST:localhost}:8082}
+            logistica-service:
+              - uri: ${LOGISTICA_SERVICE_URL:http://${LOGISTICA_SERVICE_HOST:localhost}:8083}
+            media-service:
+              - uri: ${MEDIA_SERVICE_URL:http://${MEDIA_SERVICE_HOST:localhost}:8086}
+    loadbalancer:
+      # el cliente de eureka ya guarda el registry en memoria, otra cache solo atrasa ver altas y bajas
+      cache:
+        enabled: false
+    # cada servicio entra por /<nombre del servicio>/** y se le saca ese prefijo antes de mandarlo:
+    # /donaciones-service/beneficiarios -> donaciones-service /beneficiarios
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth-service/**
+              filters:
+                - StripPrefix=1
+            - id: donaciones-service
+              uri: lb://donaciones-service
+              predicates:
+                - Path=/donaciones-service/**
+              filters:
+                - StripPrefix=1
+            - id: notificaciones-service
+              uri: lb://notificaciones-service
+              predicates:
+                - Path=/notificaciones-service/**
+              filters:
+                - StripPrefix=1
+            - id: incentivos-service
+              uri: lb://incentivos-service
+              predicates:
+                - Path=/incentivos-service/**
+              filters:
+                - StripPrefix=1
+            - id: logistica-service
+              uri: lb://logistica-service
+              predicates:
+                - Path=/logistica-service/**
+              filters:
+                - StripPrefix=1
+            - id: media-service
+              uri: lb://media-service
+              predicates:
+                - Path=/media-service/**
+              filters:
+                - StripPrefix=1
+
+# registro en eureka (bonus entrega 6). Apagado por defecto: sin registry se usan las urls fijas de arriba
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 10
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+    prefer-ip-address: ${EUREKA_PREFER_IP:false}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+
+# balde de fichas por ip: rafaga de "burst" pedidos y se recarga a "requests-per-minute" por minuto
+app:
+  rate-limit:
+    enabled: ${GATEWAY_RATE_LIMIT_ENABLED:true}
+    requests-per-minute: ${GATEWAY_RATE_LIMIT_REQUESTS_PER_MINUTE:1200}
+    burst: ${GATEWAY_RATE_LIMIT_BURST:200}
+
+management:
+  # mismo tag que el resto de los servicios: grafana salta de una traza a las metricas por este nombre
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 25ms,50ms,100ms,250ms,500ms,1s,2s,5s,10s
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://alloy:4318/v1/traces}

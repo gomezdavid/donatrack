@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>400 — Solicitud incorrecta | DonaTrack</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="../assets/donatrack-logo.png" th:href="@{/assets/donatrack-logo.png}" />
+    <link rel="stylesheet" href="../css/styles.css" th:href="@{/css/styles.css}" />
+    <link rel="stylesheet" href="../css/error.css" th:href="@{/css/error.css}" />
+  </head>
+
+  <body class="error-page">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="../index.html" th:href="@{/}" class="brand">
+          <img src="../assets/donatrack-logo.png" th:src="@{/assets/donatrack-logo.png}" alt="DonaTrack" width="36" height="36" />
+          <span class="brand-name">DonaTrack</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="error-main" id="main-content">
+      <section class="error-card" aria-labelledby="error-title">
+        <div class="error-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <p class="error-code">400</p>
+        <h1 class="error-title" id="error-title">Solicitud incorrecta</h1>
+        <p class="error-message">No pudimos procesar lo que enviaste. Revisá los datos ingresados e intentá de nuevo.</p>
+        <div class="error-actions">
+          <button type="button" class="btn-primary" onclick="history.back()">Volver atrás</button>
+          <a href="../index.html" th:href="@{/}" class="btn-outline">Volver al inicio</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

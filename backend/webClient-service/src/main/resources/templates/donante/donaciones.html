@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Donaciones Realizadas', 'donaciones', ~{::main}, false)}">
+<main class="dashboard-content">
+    <h1 class="panel-banner">Donaciones realizadas</h1>
+
+    <!-- los filtros se aplican en el servidor (sobre todas las paginas, no solo la que se ve)
+         y las opciones salen del catalogo de donaciones -->
+    <div class="filters-card"
+         th:with="e=${filtros.estado != 'todos' ? filtros.estado : null},
+                  c=${filtros.categoria != '' ? filtros.categoria : null},
+                  sc=${filtros.subcategoria != '' ? filtros.subcategoria : null}">
+        <p class="filters-title">Filtros</p>
+
+        <div class="filter-row">
+            <span class="filter-row-label">Estado</span>
+            <div class="filter-pills">
+                <a class="filter-pill" style="text-decoration: none;" th:each="op : ${estados}"
+                   th:classappend="${filtros.estado == op.valor()} ? ' active'"
+                   th:href="@{/donante/donaciones(estado=${op.valor() != 'todos' ? op.valor() : null}, categoria=${c}, subcategoria=${sc})}"
+                   th:text="${op.etiqueta()}">Todos</a>
+            </div>
+        </div>
+
+        <div class="filter-row" th:unless="${#lists.isEmpty(categorias)}">
+            <span class="filter-row-label">Categoría</span>
+            <div class="filter-pills">
+                <a class="filter-pill" style="text-decoration: none;"
+                   th:classappend="${c == null} ? ' active'"
+                   th:href="@{/donante/donaciones(estado=${e})}">Todas</a>
+                <a class="filter-pill" style="text-decoration: none;" th:each="op : ${categorias}"
+                   th:classappend="${filtros.categoria == op.valor()} ? ' active'"
+                   th:href="@{/donante/donaciones(estado=${e}, categoria=${op.valor()})}"
+                   th:text="${op.etiqueta()}">Alimentos</a>
+            </div>
+        </div>
+
+        <div class="filter-row" th:unless="${#lists.isEmpty(subcategorias)}">
+            <span class="filter-row-label">Subcategoría</span>
+            <div class="filter-pills">
+                <a class="filter-pill" style="text-decoration: none;"
+                   th:classappend="${sc == null} ? ' active'"
+                   th:href="@{/donante/donaciones(estado=${e}, categoria=${c})}">Todas</a>
+                <a class="filter-pill" style="text-decoration: none;" th:each="op : ${subcategorias}"
+                   th:classappend="${filtros.subcategoria == op.valor()} ? ' active'"
+                   th:href="@{/donante/donaciones(estado=${e}, categoria=${c}, subcategoria=${op.valor()})}"
+                   th:text="${op.etiqueta()}">Arroz</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="gallery-grid" data-donations-grid>
+        <figure class="gallery-item"
+                th:each="donacion : ${donaciones}"
+                th:attr="data-estado=${#strings.toLowerCase(donacion.estado)},
+                   data-categoria=${donacion.categoria != null ? #strings.toLowerCase(donacion.categoria) : ''},
+                   data-subcategoria=${(donacion.subcategorias != null and not #lists.isEmpty(donacion.subcategorias)) ? #strings.toLowerCase(donacion.subcategorias[0]) : ''}">
+
+    <span class="status-tag"
+          th:attr="data-status=${donacion.estado}"
+          th:text="${donacion.estadoEtiqueta}">Estado</span>
+
+            <div class="gallery-thumb">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>
+                <img th:src="@{/donante/donaciones/imagen/{id}(id=${donacion.id()})}"
+                     alt="Donación realizada"
+                     loading="lazy"
+                     onerror="this.remove()"
+                     onload="this.previousElementSibling.remove()">
+            </div>
+
+            <figcaption class="gallery-caption">
+                <p class="gallery-type" th:text="${(donacion.categoria != null ? donacion.categoria : '') + ((donacion.subcategorias != null and not #lists.isEmpty(donacion.subcategorias)) ? ' - ' + donacion.subcategorias[0] : '')}">Categoría</p>
+                <p class="gallery-entity" th:text="${donacion.entidadDestino}">Entidad</p>
+                <p class="gallery-meta">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                    <span th:text="${donacion.fecha}">Fecha</span>
+                </p>
+                <p class="donation-cantidad" th:text="${donacion.cantidad}">Cantidad</p>
+
+                <button type="button" class="fotos-btn" th:if="${donacion.estado == 'entregado'}"
+                        th:attr="data-fotos-url=@{/galeria/imagen/{id}/fotos(id=${donacion.id()})},
+                                 data-fotos-titulo=${'Fotos de la entrega #' + donacion.id()}">
+                    Ver fotos de la entrega
+                </button>
+            </figcaption>
+        </figure>
+        <p th:if="${#lists.isEmpty(donaciones) and filtros.estado == 'todos' and filtros.categoria == ''}">No realizaste ninguna donación aún.</p>
+        <p th:if="${#lists.isEmpty(donaciones) and (filtros.estado != 'todos' or filtros.categoria != '')}">
+            No hay donaciones con esos filtros.
+            <a th:href="@{/donante/donaciones}">Ver todas</a>
+        </p>
+    </div>
+
+    <div th:if="${donacionesPage != null and donacionesPage.totalPag() > 1}" class="pagination-wrap">
+        <nav class="pagination" aria-label="Paginación">
+            <a class="page-btn"
+               th:href="@{/donante/donaciones(page=${donacionesPage.numeroPag() - 1}, size=${currentSize}, estado=${filtros.estado != 'todos' ? filtros.estado : null}, categoria=${filtros.categoria != '' ? filtros.categoria : null}, subcategoria=${filtros.subcategoria != '' ? filtros.subcategoria : null})}"
+               th:classappend="${donacionesPage.numeroPag() == 0} ? ' disabled'"
+               aria-disabled="true">‹</a>
+
+            <th:block th:each="p : ${donacionesWindow}">
+                <a th:if="${p != null}"
+                   class="page-btn"
+                   th:href="@{/donante/donaciones(page=${p}, size=${currentSize}, estado=${filtros.estado != 'todos' ? filtros.estado : null}, categoria=${filtros.categoria != '' ? filtros.categoria : null}, subcategoria=${filtros.subcategoria != '' ? filtros.subcategoria : null})}"
+                   th:classappend="${p == donacionesPage.numeroPag()} ? ' active'"
+                   th:text="${p + 1}">1</a>
+                <span th:if="${p == null}" class="page-ellipsis">…</span>
+            </th:block>
+
+            <a class="page-btn"
+               th:href="@{/donante/donaciones(page=${donacionesPage.numeroPag() + 1}, size=${currentSize}, estado=${filtros.estado != 'todos' ? filtros.estado : null}, categoria=${filtros.categoria != '' ? filtros.categoria : null}, subcategoria=${filtros.subcategoria != '' ? filtros.subcategoria : null})}"
+               th:classappend="${donacionesPage.numeroPag() + 1 >= donacionesPage.totalPag()} ? ' disabled'">›</a>
+        </nav>
+    </div>
+
+    <link rel="stylesheet" th:href="@{/css/fotos-entrega.css}">
+    <script th:src="@{/js/fotos-entrega.js}"></script>
+</main>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/beneficiario :: layout('Donaciones asignadas', 'donaciones', ~{::main}, false)}">
+<main class="dashboard-content">
+    <link rel="stylesheet" th:href="@{/css/necesidad.css}">
+
+    <h1 class="dashboard-welcome">Donaciones asignadas</h1>
+    <p class="dashboard-subtitle">Buscá entre las donaciones que recibiste</p>
+
+    <div class="card-panel needs-filters">
+
+        <form method="post" th:action="@{/beneficiario/donaciones}" data-filtros novalidate>
+            <button type="submit" name="buscar" value="1" class="sr-only" tabindex="-1" aria-hidden="true">Buscar</button>
+
+
+            <div class="filters-grid">
+                <div class="form-field filters-wide">
+                    <label class="form-label" for="f-donante">Donante</label>
+                    <input type="search" id="f-donante" name="donante" class="form-input"
+                           placeholder="Ej: Juan García" autocomplete="off"
+                           th:value="${filtro.donante()}" />
+                </div>
+
+                <th:block th:replace="~{commons/picker :: picker('Pedido', ${subcategorias}, ${subcategoria}, ${filtro.query()})}"></th:block>
+
+                <div class="form-field">
+                    <label class="form-label" for="f-necesidad">ID de necesidad</label>
+                    <input type="number" id="f-necesidad" name="necesidadId" class="form-input"
+                           min="1" step="1" inputmode="numeric"
+                           placeholder="Ej: 12" autocomplete="off"
+                           th:value="${filtro.necesidadId()}" />
+                </div>
+
+                <div class="form-field">
+                    <label class="form-label" for="f-estado">Estado</label>
+                    <select id="f-estado" name="estado" class="form-input">
+                        <option value="">Todos</option>
+                        <option th:each="e : ${estados}" th:value="${e.key}" th:text="${e.value}"
+                                th:selected="${filtro.estado() != null and filtro.estado() == e.key}">Pendiente</option>
+                    </select>
+                </div>
+            </div>
+            <br>
+            <div class="filters-actions">
+                <button type="submit" name="buscar" value="1" class="btn-primary btn-inline">Buscar</button>
+                <button type="submit" name="limpiar" value="1" class="btn-ghost">Limpiar filtros</button>
+            </div>
+        </form>
+    </div>
+
+    <p class="form-helper needs-empty" th:if="${#lists.isEmpty(donaciones.elementos())}">
+        No encontramos donaciones con esos filtros.
+    </p>
+
+    <div class="gallery-grid">
+        <figure class="gallery-item" th:each="d : ${donaciones.elementos()}" th:attr="data-id=${d.id()}">
+            <span class="status-tag"
+                  th:attr="data-status=${d.estado()}"
+                  th:text="${estados[d.estado()]}">Pendiente</span>
+
+            <div class="gallery-thumb">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+                <img th:src="@{/beneficiario/donaciones/imagenes/{id}(id=${d.id()})}"
+                     alt="Donación realizada"
+                     loading="lazy"
+                     onerror="this.remove()"
+                     onload="this.previousElementSibling.remove()">
+            </div>
+
+            <figcaption class="gallery-caption">
+                <div class="code-row">
+                    <span class="code-value" th:text="'#' + ${d.id()}">#12</span>
+                    <button type="button" class="copy-button copy-button-sm"
+                            th:attr="data-copy-code='#' + ${d.id()},
+                         aria-label='Copiar código #' + ${d.id()},
+                         title='Copiar código #' + ${d.id()}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                </div>
+
+                <p class="gallery-type" th:text="'De: ' + ${d.donanteNombre()}">De: Juan García</p>
+
+                <p class="gallery-entity">
+                    <span th:text="${d.subCategoria().descripcion()}">Arroz</span>
+                    &middot;
+                    <span data-number th:text="${d.cantidad()}">20</span>
+                    <span th:text="${d.subCategoria().unidad()}">KG</span>
+                </p>
+
+                <p class="gallery-entity"
+                   th:text="'Donada el ' + ${#temporals.format(d.fechaDonacion(), 'd MMM yyyy')}">Donada el 2 Mar 2026</p>
+                <p class="gallery-entity" th:if="${d.vencimiento() != null}"
+                   th:text="'Vence el ' + ${#temporals.format(d.vencimiento(), 'd MMM yyyy')}">Vence el 2 Abr 2026</p>
+
+                <div class="donation-actions">
+                    <!-- GET: vista simple de la donación -->
+<!--                    <a class="btn-ghost btn-sm" th:href="@{/beneficiario/donaciones/{id}(id=${d.id()})}">Ver donación</a>-->
+
+                    <!-- POST: manda necesidadId como valor del botón -->
+                    <form method="post" th:action="@{/beneficiario/mis-necesidades/acceder}">
+                        <button type="submit" name="necesidadId" th:value="${d.necesidadId()}"
+                                class="btn-primary btn-sm">Ver necesidad</button>
+                    </form>
+
+                    <!-- en camino: se confirma con fotos o se avisa que no llego -->
+                    <th:block th:if="${d.estado() == 'EnTraslado'}">
+                        <a class="btn-ghost btn-sm" th:href="@{/beneficiario/confirmar(codigo=${d.id()})}">Confirmar recepción</a>
+                        <a class="btn-ghost btn-sm" th:href="@{/beneficiario/confirmar(codigo=${d.id()}, opcion='no-recibida')}">No la recibí</a>
+                    </th:block>
+
+                    <button type="button" class="fotos-btn" th:if="${d.estado() == 'Entregado'}"
+                            th:attr="data-fotos-url=@{/galeria/imagen/{id}/fotos(id=${d.id()})},
+                                     data-fotos-titulo=${'Fotos de la entrega #' + d.id()}">
+                        Ver fotos
+                    </button>
+                </div>
+            </figcaption>
+        </figure>
+    </div>
+
+    <nav class="picker-pager list-pager" th:if="${donaciones.totalPag() > 1}" aria-label="Paginación de donaciones">
+        <a th:if="${filtro.pagina() > 1}" class="picker-page-btn" aria-label="Página anterior"
+           th:href="@{${pagBase + (filtro.pagina() - 1)}}">&lsaquo;</a>
+        <span th:text="${filtro.pagina()} + ' / ' + ${donaciones.totalPag()}">1 / 3</span>
+        <a th:if="${filtro.pagina() < donaciones.totalPag()}" class="picker-page-btn" aria-label="Página siguiente"
+           th:href="@{${pagBase + (filtro.pagina() + 1)}}">&rsaquo;</a>
+    </nav>
+
+    <script th:src="@{/js/mis-necesidades.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/fotos-entrega.css}">
+    <script th:src="@{/js/fotos-entrega.js}"></script>
+</main>
+</html>

@@ -1,0 +1,10 @@
+# cada 2 minutos se fija si hay commits nuevos en deploy-aws (si un deploy sigue compilando, saltea)
+[Unit]
+Description=DonaTrack: revisar la rama deploy-aws cada 2 minutos
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

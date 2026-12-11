@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Información legal y privacidad', 'legal', ~{::main})}">
+<main class="content" id="main-content">
+
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <p class="hero-eyebrow">Legal</p>
+            <h1 class="page-title">Información legal y de privacidad</h1>
+            <p class="text-body page-subtitle">
+                DonaTrack es el sistema con el que UTN Solidaria (Subsecretaría de Asuntos Estudiantiles,
+                UTN FRBA) registra y sigue las donaciones desde que llegan al depósito hasta que las recibe
+                cada entidad.
+            </p>
+        </div>
+    </section>
+
+    <section class="container" style="max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1.75rem;">
+
+        <div>
+            <h2 class="card-title">Qué datos guardamos</h2>
+            <p class="text-body">
+                De los donantes: nombre y apellido o razón social, documento o CUIT, dirección, género y fecha de
+                nacimiento si son personas, y los medios de contacto que cargan (mail, teléfono, WhatsApp).
+                De las entidades: razón social, tipo, dirección, teléfono y mail de sus representantes.
+                De todos: el usuario con el que entran al sistema y el historial de sus donaciones o necesidades.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="card-title">Para qué los usamos</h2>
+            <p class="text-body">
+                Solo para gestionar las donaciones: asignarlas a una necesidad, planificar la entrega, avisarte
+                por tu medio de contacto predeterminado cuando hay novedades y calcular las misiones, insignias
+                y el ranking de donantes. No vendemos ni cedemos los datos a terceros.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="card-title">Qué se ve sin iniciar sesión</h2>
+            <p class="text-body">
+                La portada, el mapa y la galería muestran las entidades beneficiarias, qué recibieron y las fotos
+                de las entregas. No se publican datos personales de los donantes: en el ranking aparece solo el
+                nombre con el que se registraron.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="card-title">Tus derechos</h2>
+            <p class="text-body">
+                Según la Ley 25.326 de Protección de Datos Personales podés pedir acceso a tus datos, que se
+                corrijan o que se borren. Los de contacto los podés cambiar vos mismo desde
+                <strong>Mis datos</strong>; para el resto, pedíselo a UTN Solidaria. El órgano de control es la
+                Agencia de Acceso a la Información Pública, que recibe denuncias por incumplimientos de esa ley.
+            </p>
+        </div>
+
+        <div>
+            <h2 class="card-title">Accesibilidad</h2>
+            <p class="text-body">
+                El sitio sigue las pautas WCAG 2.1 nivel AA, como pide la Ley 26.653 de Accesibilidad de la
+                Información en las Páginas Web: se puede usar con teclado, con lector de pantalla y desde el celular.
+            </p>
+        </div>
+
+    </section>
+</main>
+</html>

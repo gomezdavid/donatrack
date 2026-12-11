@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/beneficiario :: layout('Confirmar Donación', 'confirmar', ~{::main}, false)}">
+<main class="dashboard-content">
+    <link rel="stylesheet" th:href="@{/css/necesidad.css}">
+    <link rel="stylesheet" th:href="@{/css/confirmar.css}">
+
+    <h1 class="dashboard-welcome">Confirmar Donación</h1>
+    <p class="dashboard-subtitle">Cuando te llegue una donación confirmá la recepción y subí fotos. Si no llegó, avisanos.</p>
+
+    <!-- dos opciones: se cambia por link, asi anda sin javascript -->
+    <nav class="confirm-switch" aria-label="¿Recibiste la donación?">
+        <a th:href="@{/beneficiario/confirmar(codigo=${codigo})}"
+           th:attr="aria-current=${noRecibida ? 'false' : 'page'}">La recibí</a>
+        <a th:href="@{/beneficiario/confirmar(codigo=${codigo}, opcion='no-recibida')}"
+           th:attr="aria-current=${noRecibida ? 'page' : 'false'}">No la recibí</a>
+    </nav>
+
+    <!-- ── La recibi: codigo, comentario y fotos ───────────────── -->
+    <div class="card-panel confirm-card" th:unless="${noRecibida}">
+        <form method="post"
+              th:action="@{/beneficiario/confirmar}"
+              enctype="multipart/form-data">
+
+            <div class="form-field required" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="codigo-donacion">Código de la donación</label>
+                <input id="codigo-donacion" name="codigoDonacion" type="number" class="form-input"
+                       min="1" step="1" inputmode="numeric" required
+                       th:value="${codigo}"
+                       placeholder="Ej: 12" autocomplete="off"
+                       aria-describedby="codigo-help"/>
+                <p class="form-helper" id="codigo-help">Lo encontrás en la tarjeta de "Donaciones asignadas" o en tus entregas activas.</p>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="comentario">Comentario <span class="form-helper">(opcional)</span></label>
+                <textarea id="comentario" name="comentario" class="form-input" rows="3"
+                          maxlength="500" placeholder="Contanos cómo fue la entrega..."></textarea>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 1.5rem;">
+                <label class="form-label" for="foto-entrega">Fotos de la entrega</label>
+
+                <label class="upload-dropzone" for="foto-entrega" data-dropzone>
+                    <span class="upload-empty">
+                        <span class="upload-dropzone-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 0 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+                        </span>
+                        <span class="upload-dropzone-text">Subir fotos</span>
+                        <span class="form-helper" id="fotos-help"
+                              th:text="'JPG, PNG o WEBP, hasta ' + ${maxFotos} + ' fotos de 10 MB cada una'">JPG, PNG o WEBP, hasta 5 fotos de 10 MB cada una</span>
+                    </span>
+                </label>
+
+                <input id="foto-entrega" name="fotoEntrega" type="file" multiple
+                       accept="image/jpeg,image/png,image/webp" class="sr-only" required
+                       aria-describedby="fotos-help"
+                       th:attr="data-max-fotos=${maxFotos}"/>
+
+                <div class="fotos-preview" data-fotos-preview aria-live="polite"></div>
+                <div class="fotos-actions" data-fotos-actions hidden>
+                    <span class="form-helper" data-fotos-cantidad></span>
+                    <button type="button" class="btn-ghost btn-sm" data-fotos-quitar>Quitar fotos</button>
+                </div>
+                <p class="form-helper" role="alert" data-file-error style="display:none;"></p>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn-primary btn-inline">Confirmar recepción</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── No la recibi: codigo y motivo ───────────────────────── -->
+    <div class="card-panel confirm-card" th:if="${noRecibida}">
+        <p class="confirm-hint">
+            Le avisamos al donante y al equipo de DonaTrack para revisar el caso. La donación vuelve al
+            depósito y se replanifica la entrega.
+        </p>
+
+        <form method="post" th:action="@{/beneficiario/confirmar/no-recibida}">
+            <div class="form-field required" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="codigo-no-recibida">Código de la donación</label>
+                <input id="codigo-no-recibida" name="codigoDonacion" type="number" class="form-input"
+                       min="1" step="1" inputmode="numeric" required
+                       th:value="${codigo}"
+                       placeholder="Ej: 12" autocomplete="off"/>
+            </div>
+
+            <div class="form-field required" style="margin-bottom: 1.25rem;">
+                <label class="form-label" for="motivo">¿Qué pasó?</label>
+                <select id="motivo" name="motivo" class="form-input" required data-motivo>
+                    <option value="" selected disabled>Elegí un motivo</option>
+                    <option value="El camión no llegó en el día">El camión no llegó en el día</option>
+                    <option value="No había nadie para recibirla">No había nadie para recibirla</option>
+                    <option value="Llegó en mal estado o incompleta">Llegó en mal estado o incompleta</option>
+                    <option value="No es lo que pedimos">No es lo que pedimos</option>
+                    <option value="Otro motivo">Otro motivo</option>
+                </select>
+            </div>
+
+            <div class="form-field" style="margin-bottom: 1.5rem;">
+                <label class="form-label" for="detalle">Detalle <span class="form-helper" data-detalle-ayuda>(opcional)</span></label>
+                <textarea id="detalle" name="detalle" class="form-input" rows="3" maxlength="500"
+                          placeholder="Ej: Tocamos timbre pero nadie respondió" data-detalle></textarea>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn-primary btn-inline">Informar que no llegó</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- vista previa y validacion de las fotos; no intercepta el envio del formulario -->
+    <script>
+        (function () {
+            const MAX_BYTES = 10 * 1024 * 1024;
+            const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+            const input = document.getElementById('foto-entrega');
+            if (input) {
+                const maxFotos = parseInt(input.dataset.maxFotos, 10) || 5;
+                const preview = document.querySelector('[data-fotos-preview]');
+                const acciones = document.querySelector('[data-fotos-actions]');
+                const cantidad = document.querySelector('[data-fotos-cantidad]');
+                const quitar = document.querySelector('[data-fotos-quitar]');
+                const errorEl = document.querySelector('[data-file-error]');
+                let urls = [];
+
+                function limpiar() {
+                    urls.forEach(URL.revokeObjectURL);
+                    urls = [];
+                    preview.replaceChildren();
+                    preview.classList.remove('has-file');
+                    acciones.hidden = true;
+                }
+
+                function error(msg) {
+                    errorEl.textContent = msg;
+                    errorEl.style.display = 'block';
+                    input.value = '';
+                    limpiar();
+                }
+
+                input.addEventListener('change', function () {
+                    limpiar();
+                    errorEl.style.display = 'none';
+                    const fotos = Array.from(input.files);
+                    if (!fotos.length) return;
+
+                    if (fotos.length > maxFotos) return error(`Podés subir hasta ${maxFotos} fotos.`);
+                    const invalida = fotos.find(f => !TIPOS.includes(f.type));
+                    if (invalida) return error(`${invalida.name} no es una imagen JPG, PNG o WEBP.`);
+                    const pesada = fotos.find(f => f.size > MAX_BYTES);
+                    if (pesada) return error(`${pesada.name} supera los 10 MB.`);
+
+                    fotos.forEach((f, i) => {
+                        const url = URL.createObjectURL(f);
+                        urls.push(url);
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = `Foto ${i + 1} seleccionada: ${f.name}`;
+                        preview.appendChild(img);
+                    });
+                    preview.classList.add('has-file');
+                    cantidad.textContent = fotos.length === 1 ? '1 foto seleccionada' : `${fotos.length} fotos seleccionadas`;
+                    acciones.hidden = false;
+                });
+
+                quitar.addEventListener('click', function () {
+                    input.value = '';
+                    errorEl.style.display = 'none';
+                    limpiar();
+                    input.focus();
+                });
+            }
+
+            // con "Otro motivo" el detalle pasa a ser obligatorio
+            const motivo = document.querySelector('[data-motivo]');
+            if (motivo) {
+                const detalle = document.querySelector('[data-detalle]');
+                const ayuda = document.querySelector('[data-detalle-ayuda]');
+                motivo.addEventListener('change', function () {
+                    const otro = motivo.value === 'Otro motivo';
+                    detalle.required = otro;
+                    ayuda.textContent = otro ? '(contanos qué pasó)' : '(opcional)';
+                });
+            }
+        })();
+    </script>
+</main>
+</html>

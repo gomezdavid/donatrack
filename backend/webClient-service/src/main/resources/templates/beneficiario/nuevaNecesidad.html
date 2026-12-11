@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/beneficiario :: layout('Confirmar Donación', 'nueva-necesidad', ~{::main}, false)}">
+<body>
+<main class="dashboard-content">
+    <link rel="stylesheet" th:href="@{/css/necesidad.css}">
+    <form method="post" th:action="@{/beneficiario/nueva-necesidad}" data-registrar-necesidad novalidate>
+        <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"
+                name="buscar"
+                th:formaction="@{/beneficiario/nueva-necesidad}">Buscar</button>
+
+        <div class="need-header">
+            <h1 class="dashboard-welcome">Registrar Necesidad</h1>
+            <p class="dashboard-subtitle">Contanos qué necesita tu entidad para que podamos asignarte donaciones acordes.</p>
+        </div>
+
+        <button type="submit" class="btn-primary btn-inline" data-final
+                name="registrar"
+                th:formaction="@{/beneficiario/nueva-necesidad/registrar}">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Registrar necesidad</span>
+        </button>
+
+
+        <div class="form-alert error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"
+             style="margin-bottom: 1rem;"></div>
+
+        <div class="need-layout need-layout--stack" style="display:grid; grid-template-columns:1fr; gap:1.5rem;">
+            <section class="card-panel need-col need-form-card" aria-labelledby="col-general">
+                <h2 class="need-col-title" id="col-general">Datos de la necesidad</h2>
+                <div class="form-field required" data-field="descripcion">
+                    <label class="form-label" for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" class="form-textarea"
+                              placeholder="Ej: Insumos para el comedor de los sábados"
+                              aria-required="true" th:text="${draft.descripcion}"></textarea>
+                    <p class="form-error" role="alert">Agregá una descripción de la necesidad.</p>
+                </div>
+
+                <div class="form-field" data-field="tipo">
+                    <span class="form-label" id="tipo-label">Tipo de necesidad</span>
+                    <div class="segmented-toggle" role="radiogroup" aria-labelledby="tipo-label">
+                        <label class="segmented-option">
+                            <input type="radio" name="tipo" value="recurrente" class="sr-only"
+                                   th:checked="${draft.tipo == 'recurrente'}" />
+                            Recurrente
+                        </label>
+                        <label class="segmented-option">
+                            <input type="radio" name="tipo" value="extraordinaria" class="sr-only"
+                                   th:checked="${draft.tipo != 'recurrente'}" />
+                            Extraordinaria
+                        </label>
+                    </div>
+                    <p class="form-error" role="alert">Elegí el tipo de necesidad.</p>
+                </div>
+
+                <div class="form-field required" data-field="dias" data-dias-wrap
+                     th:hidden="${draft.tipo != 'recurrente'}">
+                    <label class="form-label" for="cantidadDias">Cada cuántos días</label>
+                    <input type="number" id="cantidadDias" name="cantidadDias" class="form-input"
+                           min="1" step="1" inputmode="numeric" placeholder="Ej: 7"
+                           th:value="${draft.cantidadDias}" />
+                    <p class="form-error" role="alert">Ingresá un número de días mayor a 0.</p>
+                </div>
+
+
+                <div class="need-row">
+                    <div th:replace="~{commons/picker :: picker('Categoria', ${categorias}, ${categoria}, ${draft.catQuery})}"></div>
+
+                    <div th:replace="~{commons/picker :: picker('Pedido', ${subcategorias}, ${pedido}, ${draft.pedQuery})}"></div>
+
+                    <div class="form-field" data-field="cantidad">
+                        <label class="form-label" for="cantidad"
+                        th:text="${pedido == null ? 'Cantidad' : ('Cantidad (' + pedido.unidad + ')')}"
+                        >Cantidad</label>
+                        <input type="number" id="cantidad" name="cantidad" class="form-input"
+                               min="1" step="1" inputmode="numeric" placeholder="Ej: 50"
+                               th:value="${draft.cantidad}"
+                               th:disabled="${pedido == null}" />
+                        <p class="form-helper" th:if="${pedido == null}">Elegí un pedido para ingresar la cantidad.</p>
+                    </div>
+                </div>
+
+                <div class="need-add">
+                    <button type="submit" class="btn-secondary" name="agregar" value="1"
+                            th:disabled="${pedido == null}">Agregar pedido</button>
+                </div>
+            </section>
+
+            <section class="card-panel need-col" aria-labelledby="col-lista">
+                <h2 class="need-col-title" id="col-lista">
+                    Pedidos <span class="pedidos-count" th:text="${#lists.size(draft.pedidos)}">0</span>
+                </h2>
+
+                <p class="form-helper" th:if="${#lists.isEmpty(draft.pedidos)}">Todavía no agregaste ningún pedido.</p>
+
+                <ul class="pedidos-list" data-pedidos-list th:attr="data-count=${#lists.size(draft.pedidos)}">
+                    <li class="pedido-box" th:each="p, iter : ${draft.pedidos}">
+                        <div class="pedido-text">
+                            <strong th:text="${p.nombre()}">Alimentos › Arroz</strong>
+                            <p th:text="${p.objetivo()}"></p>
+                        </div>
+                        <button type="submit" name="borrar" th:value="${p.id()}" class="pedido-delete" th:attr="aria-label='Eliminar pedido ' + ${p.nombre()}">x</button>
+                    </li>
+                </ul>
+
+                <p class="form-error" data-pedidos-error role="alert" hidden>Agregá al menos un pedido.</p>
+            </section>
+        </div>
+    </form>
+
+    <script th:src="@{/js/necesidad.js}"></script>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Donations Page Frontend</title>
+    <meta name="description" content="This web application enables users to easily create and manage donation pages, streamlining the fundraising process for nonprofits and charities." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="assets/donatrack-logo.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- ── Header ─────────────────────────────────────────── -->
+      <header class="site-header">
+        <div class="header-inner">
+          <a href="index.html" class="brand">
+            <img src="assets/donatrack-logo.png" alt="DonaTrack" width="36" height="36" />
+            <span class="brand-name">DonaTrack</span>
+          </a>
+          <nav class="main-nav">
+            <a href="#" class="nav-link">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              Mapa
+            </a>
+            <a href="#" class="nav-link">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></svg>
+              Galería
+            </a>
+            <a href="acceso.html" class="nav-link">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+              Login
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ── Hero ───────────────────────────────────────────── -->
+        <section class="hero">
+          <div class="hero-blobs">
+            <div class="blob blob-green"></div>
+            <div class="blob blob-red"></div>
+          </div>
+
+          <p class="hero-eyebrow">DonaTrack</p>
+          <h1 class="hero-title">Gestión y Trazabilidad de Donaciones</h1>
+
+          <div>
+            <p class="objetivos-label">Objetivos</p>
+            <div class="objetivos">
+              <div class="objetivo">
+                <div class="objetivo-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+                </div>
+                <p>Rápida distribución de recursos</p>
+              </div>
+              <div class="objetivo">
+                <div class="objetivo-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+                </div>
+                <p>Organización, registro y monitoreo de donaciones</p>
+              </div>
+              <div class="objetivo">
+                <div class="objetivo-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <p>Seguro y transparente</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="scroll-hint">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </section>
+
+        <!-- ── Sobre nosotros + Donaciones destacadas ─────────── -->
+        <section class="features-section">
+          <div class="features-grid">
+            <!-- Sobre nosotros -->
+            <div class="card-panel about-card">
+              <h2 class="card-title">Sobre nosotros</h2>
+              <p class="text-body">
+                DonaTrack es un sistema de software que permite agilizar las donaciones hechas por
+                individuos u organizaciones para personas en situación de vulnerabilidad.
+              </p>
+              <p class="text-body">
+                Somos una solución digital que registra, organiza y monitorea las donaciones. Desde
+                su recepción en el depósito hasta su entrega.
+              </p>
+              <p class="text-body">
+                Nuestro objetivo final es mejorar la distribución de recursos y, al mismo tiempo,
+                fortalecer la confianza de personas donantes y entidades beneficiarias de las
+                donaciones.
+              </p>
+
+              <div class="card-footer">
+                <a href="acceso.html" class="link-arrow">Registrate como donante →</a>
+              </div>
+            </div>
+
+            <!-- Donaciones destacadas -->
+            <div class="card-panel donations-card">
+              <h2 class="card-title">Donaciones destacadas del último mes</h2>
+
+              <div class="donation-list">
+                <div class="donation-item">
+                  <div class="donation-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>
+                  </div>
+                  <div class="donation-info">
+                    <p class="donation-type">Donación de: Alimentos</p>
+                    <p class="donation-entity">Comedor Comunitario San José</p>
+                    <div class="donation-meta">
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                        BsAs, Argentina
+                      </span>
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                        15 Mar 2026
+                      </span>
+                    </div>
+                    <p class="donation-cantidad">500 kg de alimentos</p>
+                  </div>
+                </div>
+
+                <div class="donation-item">
+                  <div class="donation-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>
+                  </div>
+                  <div class="donation-info">
+                    <p class="donation-type">Donación de: Ropa de abrigo</p>
+                    <p class="donation-entity">Hogar San Cayetano</p>
+                    <div class="donation-meta">
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                        Rosario, Argentina
+                      </span>
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                        12 Mar 2026
+                      </span>
+                    </div>
+                    <p class="donation-cantidad">120 bolsas de ropa</p>
+                  </div>
+                </div>
+
+                <div class="donation-item">
+                  <div class="donation-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>
+                  </div>
+                  <div class="donation-info">
+                    <p class="donation-type">Donación de: Útiles escolares</p>
+                    <p class="donation-entity">Escuela N°42 Primavera</p>
+                    <div class="donation-meta">
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                        Córdoba, Argentina
+                      </span>
+                      <span class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                        8 Mar 2026
+                      </span>
+                    </div>
+                    <p class="donation-cantidad">300 kits escolares</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Footer ─────────────────────────────────────────── -->
+        <footer class="site-footer">
+          <div class="footer-inner">
+            <a href="index.html" class="brand footer-brand">
+              <img src="assets/donatrack-logo.png" alt="DonaTrack" width="28" height="28" />
+              <span>DonaTrack</span>
+            </a>
+            <p class="footer-note">Información legal y de privacidad</p>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Mis Datos', 'perfil', ~{::main}, false)}">
+<main class="dashboard-content">
+    <h1 class="panel-banner">Mis Datos de Donante</h1>
+
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+    <div class="card-panel" th:if="${donanteObj != null}" style="max-width: 800px; gap: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+            <div>
+                <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--foreground);" th:text="${donante}">Nombre Donante</h2>
+                <span class="status-tag tag-en-linea" style="margin-top: 0.5rem;"
+                      th:text="${donanteObj.tipoDonante == 'HUMANO' ? 'Persona Física' : 'Entidad Jurídica'}">Persona Física</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; font-size: 0.9375rem;">
+            <div>
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Documento / CUIT</span>
+                <strong th:text="${donanteObj.documento}">-</strong>
+            </div>
+            <div th:if="${donanteObj.usuario != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Usuario</span>
+                <strong th:text="${donanteObj.usuario.username}">-</strong>
+            </div>
+            <div th:if="${donanteObj.direccion != null and donanteObj.direccion.direccion != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Dirección</span>
+                <strong th:text="${donanteObj.direccion.direccion}">-</strong>
+            </div>
+            <div th:if="${donanteObj.tipoOrganizacion != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Tipo de Organización</span>
+                <strong th:text="${donanteObj.tipoOrganizacion}">-</strong>
+            </div>
+            <div th:if="${donanteObj.rubro != null}">
+                <span style="color: var(--muted-foreground, #6b7280); display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Rubro</span>
+                <strong th:text="${donanteObj.rubro}">-</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-panel" th:if="${donanteObj == null}" style="max-width: 800px;">
+        <p style="color: var(--muted-foreground, #6b7280);">No se encontraron datos registrados para este perfil de donante.</p>
+    </div>
+
+    <div class="card-panel impacto-panel" style="max-width: 800px;">
+        <h2 class="impacto-titulo">Mi impacto</h2>
+
+        <p th:if="${impacto == null}" class="impacto-nota">No se pudo cargar tu impacto en este momento, intentá más tarde.</p>
+
+        <th:block th:if="${impacto != null}">
+            <div class="impacto-tarjetas">
+                <div class="impacto-tarjeta">
+                    <strong th:text="${impacto.totalDonaciones}">0</strong>
+                    <span>Donaciones históricas</span>
+                </div>
+                <div class="impacto-tarjeta">
+                    <strong th:text="${impacto.organizacionesAyudadas}">0</strong>
+                    <span>Organizaciones ayudadas</span>
+                </div>
+                <div class="impacto-tarjeta">
+                    <strong th:text="${impacto.categoria}">Colaborador</strong>
+                    <span>Categoría actual</span>
+                </div>
+                <div class="impacto-tarjeta">
+                    <strong th:text="${impacto.posicionRanking != null} ? '#' + ${impacto.posicionRanking} : '-'">-</strong>
+                    <span th:text="${impacto.periodoRanking != null} ? 'Ranking de ' + ${impacto.periodoRanking} : 'Ranking mensual'">Ranking mensual</span>
+                </div>
+            </div>
+
+            <p class="impacto-nota"
+               th:with="dif=${impacto.donacionesMesActual - impacto.donacionesMesAnterior}">
+                Este mes hiciste <strong th:text="${impacto.donacionesMesActual}">0</strong> donaciones,
+                el mes pasado <strong th:text="${impacto.donacionesMesAnterior}">0</strong>
+                <span th:if="${dif > 0}" th:text="'(' + ${dif} + ' más)'"></span>
+                <span th:if="${dif < 0}" th:text="'(' + ${-dif} + ' menos)'"></span>
+                <span th:if="${dif == 0}">(igual cantidad)</span>.
+            </p>
+
+            <p class="impacto-subtitulo">Donaciones por mes</p>
+            <div class="impacto-grafico" th:with="maximo=${impacto.maximoMensual()}">
+                <div class="impacto-columna" th:each="mes : ${impacto.evolucion}">
+                    <span class="impacto-cantidad" th:text="${mes.cantidad}">0</span>
+                    <div class="impacto-barra"
+                         th:style="'height: ' + (${maximo > 0} ? ${mes.cantidad * 100 / maximo} : 0) + '%'"></div>
+                    <span class="impacto-mes"
+                          th:text="${#strings.substring(mes.periodo, 5)} + '/' + ${#strings.substring(mes.periodo, 2, 4)}">12/26</span>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+    <div th:replace="~{fragments/contactos :: contactos(${destinatario}, ${mediosDisponibles}, ${contactosBase})}"></div>
+
+    <div th:replace="~{fragments/cuenta :: contrasena('/donante/perfil')}"></div>
+</main>
+</html>

@@ -1,0 +1,70 @@
+/* confirmar la recepcion o avisar que la entrega no llego */
+
+.confirm-switch {
+	display: flex;
+	gap: 8px;
+	max-width: 520px;
+	margin: 0 auto 1rem;
+	padding: 4px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--card);
+}
+
+.confirm-switch a {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	border-radius: 999px;
+	color: var(--muted-foreground);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.confirm-switch a[aria-current="page"] {
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+
+.confirm-switch a:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+.confirm-hint {
+	margin: 0 0 1.25rem;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background: var(--secondary);
+	color: var(--foreground);
+	font-size: 0.9rem;
+}
+
+.fotos-preview {
+	display: none;
+	grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.fotos-preview.has-file {
+	display: grid;
+}
+
+.fotos-preview img {
+	width: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+	border-radius: 8px;
+	border: 1px solid var(--border);
+}
+
+.fotos-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+}

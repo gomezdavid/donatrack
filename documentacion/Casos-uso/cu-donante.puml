@@ -1,0 +1,32 @@
+@startuml
+'https://plantuml.com/use-case-diagram
+left to right direction
+
+actor :donante:      as "donante"
+rectangle "Sistema de informacion Donatrack"  {
+    /'-------------'/
+    /' CU Persona  '/
+    /'-------------'/
+	usecase " Realizar\n donación" as RD
+	usecase " Consular\n donación" as CD
+	usecase " Consultar\n entidad\n beneficiaria" as CB
+	usecase " Consultar\n insentivo" as CI
+	usecase " Registrar\n usuario" as RU
+	usecase " Iniciar\n sesión" as IS
+
+    /'-------------'/
+    /'   include   '/
+    /'   extends   '/
+    /'-------------'/
+	CD  ..> IS : "<<include>>"
+	CB  ..> IS : "<<include>>"
+	CI  ..> IS : "<<include>>"
+}
+
+:donante: --> CB
+:donante: --> CD
+:donante: --> RD
+:donante: --> CI
+:donante: --> RU
+
+@enduml

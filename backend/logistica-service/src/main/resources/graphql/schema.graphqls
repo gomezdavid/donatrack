@@ -1,0 +1,139 @@
+# API GraphQL del servicio de logistica (entrega 6). Solo lectura: planificar, iniciar rutas y
+# confirmar entregas sigue por REST. Los filtros son opcionales y se combinan con AND; camion,
+# paradas y la entrega de cada parada se cargan en lote y solo si se piden. Ver documentacion/graphql.md
+
+"fecha ISO, por ejemplo 2026-12-09"
+scalar Fecha
+"fecha y hora ISO, por ejemplo 2026-12-09T10:30:00"
+scalar FechaHora
+
+type Query {
+    "entregas. El donante ve las de sus donaciones, la entidad las suyas y el chofer las de su camion"
+    entregas(filtro: EntregaGraphQLFilter, pagina: Int = 0, tamano: Int = 10): EntregaPage!
+    entrega(id: ID!): Entrega
+
+    "rutas planificadas. Solo admin y choferes (el chofer ve las de su camion)"
+    rutas(filtro: RutaGraphQLFilter, pagina: Int = 0, tamano: Int = 10): RutaPage!
+    ruta(id: ID!): Ruta
+}
+
+input EntregaGraphQLFilter {
+    ids: [ID!]
+    estado: EstadoEntrega
+    "cualquiera de estos estados"
+    estados: [EstadoEntrega!]
+    donanteId: ID
+    beneficiarioId: ID
+    camionId: ID
+    "fecha de alta desde (inclusive)"
+    fechaDesde: Fecha
+    "fecha de alta hasta (inclusive)"
+    fechaHasta: Fecha
+    "busca en la direccion y en el codigo de entrega"
+    texto: String
+}
+
+input RutaGraphQLFilter {
+    ids: [ID!]
+    estado: EstadoRuta
+    estados: [EstadoRuta!]
+    camionId: ID
+    "rutas que pasan por alguna entrega de esta entidad"
+    beneficiarioId: ID
+    "rutas que incluyen esta entrega"
+    entregaId: ID
+    "inicio estimado desde (inclusive)"
+    fechaDesde: Fecha
+    "inicio estimado hasta (inclusive)"
+    fechaHasta: Fecha
+}
+
+# totalPag y totalElementos hacen un count aparte: si no se piden, no se calcula
+type EntregaPage {
+    elementos: [Entrega!]!
+    numeroPag: Int!
+    tamanoPag: Int!
+    totalPag: Int!
+    totalElementos: Int!
+}
+
+type RutaPage {
+    elementos: [Ruta!]!
+    numeroPag: Int!
+    tamanoPag: Int!
+    totalPag: Int!
+    totalElementos: Int!
+}
+
+type Entrega {
+    "es el mismo id que la subdonacion en donaciones-service"
+    id: ID!
+    "codigo con el que viaja al generador de rutas"
+    deliveryCode: String
+    estado: EstadoEntrega
+    donanteId: ID
+    beneficiarioId: ID
+    direccion: String
+    latitud: Float
+    longitud: Float
+    pesoKg: Float
+    volumenM3: Float
+    cantidad: Float
+    imagen: String
+    fechaAlta: FechaHora
+    fechaModificacion: FechaHora
+    # en lote
+    camion: Camion
+}
+
+type Ruta {
+    id: ID!
+    assignedRouteId: String
+    estado: EstadoRuta
+    horarioEstimadoInicio: FechaHora
+    horarioEstimadoFin: FechaHora
+    distanciaTotalKm: Float
+    duracionTotalMins: Int
+    fechaAlta: FechaHora
+    # en lote
+    camion: Camion
+    paradas: [Parada!]!
+}
+
+type Parada {
+    orden: Int
+    horarioEstimadoLlegada: FechaHora
+    entregaId: ID
+    # en lote
+    entrega: Entrega
+}
+
+type Camion {
+    id: ID!
+    usuarioId: ID
+    patente: String
+    estado: EstadoCamion
+    capacidadDeCarga: Float
+    capacidadDeVolumen: Float
+    altura: Float
+}
+
+enum EstadoEntrega {
+    ENTREGADA
+    EN_TRASLADO
+    NO_RECIBIDA
+    PENDIENTE
+    ASIGNADA
+}
+
+enum EstadoRuta {
+    PLANIFICA
+    EN_CURSO
+    COMPLETADA
+}
+
+enum EstadoCamion {
+    DISPONIBLE
+    OCUPADO
+    FUERA_DE_SERVICIO
+}

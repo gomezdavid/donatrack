@@ -1,0 +1,615 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-donatrack-local-db-password}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_PASSWORD:-donatrack-local-db-password}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    environment:
+      # usuario propio en vez de guest/guest: en el deploy salen del .env. Los valores por defecto
+      # son solo locales y coinciden con los de los application.yaml, asi un servicio levantado
+      # desde IntelliJ se sigue conectando a este rabbit
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-donatrack}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-donatrack-local-rabbit-password}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  prometheus:
+    image: prom/prometheus:v3.13.3
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      # guarda los exemplars (trace_id) del histograma de latencia para saltar a la traza
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    # la clave con la que lee /actuator/prometheus de cada servicio (ver prometheus.yml)
+    configs:
+      - source: metrics_password
+        target: /etc/prometheus/metrics_password
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/config.yaml
+    volumes:
+      - ./observability/loki-config.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  tempo:
+    image: grafana/tempo:3.1.0
+    command: -config.file=/etc/tempo/config.yaml
+    volumes:
+      - ./observability/tempo-config.yaml:/etc/tempo/config.yaml:ro
+      - tempo-data:/var/tempo
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./observability/alloy.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
+      - tempo
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  grafana:
+    image: grafana/grafana:12.4.16
+    environment:
+      # la clave del admin sale del .env (solo se aplica cuando se crea el volumen grafana-data)
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-donatrack-local-grafana-password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # a donde van las alertas: donatrack-email (default) o donatrack-webhook.
+      # sin SMTP configurado el mail no sale y las alertas solo se ven en grafana
+      ALERT_CONTACT_POINT: ${ALERT_CONTACT_POINT:-donatrack-email}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-alertas@donatrack.local}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-http://localhost:9/sin-configurar}
+      GF_SMTP_ENABLED: ${GF_SMTP_ENABLED:-false}
+      GF_SMTP_HOST: ${GF_SMTP_HOST:-smtp.gmail.com:587}
+      GF_SMTP_USER: ${GF_SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${GF_SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${GF_SMTP_FROM_ADDRESS:-alertas@donatrack.local}
+      GF_SMTP_FROM_NAME: DonaTrack Alertas
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./observability/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
+      - ./observability/grafana/dashboards:/etc/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  # la restart policy de docker solo actua cuando el proceso termina. Si la jvm queda colgada
+  # el healthcheck la marca unhealthy y autoheal reinicia el contenedor (los que tienen autoheal=true)
+  autoheal:
+    image: willfarrell/autoheal:1.2.0
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: "10"
+      AUTOHEAL_DEFAULT_STOP_TIMEOUT: "10"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  mongodb:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_DATABASE: logistica
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  rustfs:
+    image: rustfs/rustfs:1.0.3
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: ${OBJECT_STORE_ACCESS_KEY:-donatrack}
+      RUSTFS_SECRET_KEY: ${OBJECT_STORE_SECRET_KEY:-donatrack-local-password}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - media-data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+    networks:
+      - smartlife
+
+  # el workflow no se carga solo: importarlo una vez desde el editor (ver n8n/README.md)
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    environment:
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      # las urls que usa el workflow del ranking para llamar a auth e incentivos
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      AUTH_SERVICE_URL: http://auth-service:8085
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8082
+    volumes:
+      - n8n-data:/home/node/.n8n
+    ports:
+      - "127.0.0.1:5678:5678"
+    networks:
+      - smartlife
+    restart: unless-stopped
+
+  media-service:
+    build:
+      context: .
+      dockerfile: backend/media-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/media-service
+    depends_on:
+      - rustfs
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      S3_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY: ${OBJECT_STORE_ACCESS_KEY:-donatrack}
+      S3_SECRET_KEY: ${OBJECT_STORE_SECRET_KEY:-donatrack-local-password}
+      S3_BUCKET: donatrack-media
+      MEDIA_SERVICE_SECRET: ${MEDIA_SERVICE_SECRET:-local-media-service-secret}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: media-service
+    ports:
+      - "127.0.0.1:8086:8086"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8086; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: backend/auth-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/auth-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      notificaciones-service:
+        condition: service_started
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: autenticaciones
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-donatrack-local-db-password}
+      NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8081
+      # el seeder no crea el admin sin clave; admin1234 es solo para el entorno local
+      DONATRACK_ADMIN_PASSWORD: ${DONATRACK_ADMIN_PASSWORD:-admin1234}
+      # login con google: auth es el que canjea el codigo, necesita el id y el secreto del proyecto
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: auth-service
+    ports:
+      - "127.0.0.1:8085:8085"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8085; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  notificaciones-service:
+    build:
+      context: .
+      dockerfile: backend/notificaciones-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/notificaciones-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: notificaciones
+      # ids de los usuarios admin que reciben los avisos de entregas fallidas (vacio = nadie)
+      ADMIN_DESTINATARIO_IDS: ${ADMIN_DESTINATARIO_IDS:-}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-donatrack-local-db-password}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-donatrack}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-donatrack-local-rabbit-password}
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      AUTH_SERVICE_URL: http://auth-service:8085
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: notificaciones-service
+      # credenciales de gmail y twilio: salen del .env (ver .env.example). Vacias, el servicio
+      # arranca igual pero no salen mails ni sms
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_NUMERO_REMITENTE: ${TWILIO_NUMERO_REMITENTE:-}
+      TWILIO_WHATSAPP_NUMERO_REMITENTE: ${TWILIO_WHATSAPP_NUMERO_REMITENTE:-}
+    ports:
+      - "127.0.0.1:8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  incentivos-service:
+    build:
+      context: .
+      dockerfile: backend/incentivos-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/incentivos-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: incentivos
+      ADMIN_DESTINATARIO_IDS: ${ADMIN_DESTINATARIO_IDS:-}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://n8n:5678/webhook/insignia}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-donatrack-local-db-password}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-donatrack}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-donatrack-local-rabbit-password}
+      AUTH_SERVICE_URL: http://auth-service:8085
+      NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8081
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: incentivos-service
+    ports:
+      - "127.0.0.1:8082:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8082; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  logistica-service:
+    build:
+      context: .
+      dockerfile: backend/logistica-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/logistica-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      donaciones-service:
+        condition: service_started
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-donatrack}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-donatrack-local-rabbit-password}
+      MONGODB_URI: mongodb://mongodb:27017/logistica
+      # url publica del cliente web: es el link que llega en las notificaciones de inicio de ruta
+      DONATRACK_CLIENTE_WEB_URL: ${DONATRACK_CLIENTE_WEB_URL:-http://localhost:8084}
+      DONACIONES_SERVICE_URL: http://donaciones-service:8080
+      AUTH_SERVICE_URL: http://auth-service:8085
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY:-local-route-generator-key}
+      CALLBACK_URL: ${CALLBACK_URL:-http://localhost:8083/api/webhook}
+      WEBHOOK_CLIENT_SECRET: ${WEBHOOK_CLIENT_SECRET:-local-logistica-webhook-secret}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: logistica-service
+    ports:
+      - "127.0.0.1:8083:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8083; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  donaciones-service:
+    build:
+      context: .
+      dockerfile: backend/donaciones-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/donaciones-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      media-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      notificaciones-service:
+        condition: service_started
+    environment:
+      # los crons (@Scheduled) corren en horario de argentina, sino la asignacion de las 03:00 sale a las 00:00
+      TZ: America/Argentina/Buenos_Aires
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: donaciones
+      DONATRACK_CLIENTE_WEB_URL: ${DONATRACK_CLIENTE_WEB_URL:-http://localhost:8084}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-donatrack-local-db-password}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-donatrack}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-donatrack-local-rabbit-password}
+      MEDIA_SERVICE_URL: http://media-service:8086
+      MEDIA_SERVICE_SECRET: ${MEDIA_SERVICE_SECRET:-local-media-service-secret}
+      AUTH_SERVICE_URL: http://auth-service:8085
+      NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8081
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8082
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: donaciones-service
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  webclient-service:
+    build:
+      context: .
+      dockerfile: backend/webClient-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/webClient-service
+    depends_on:
+      auth-service:
+        condition: service_started
+      donaciones-service:
+        condition: service_started
+      incentivos-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+      notificaciones-service:
+        condition: service_started
+      media-service:
+        condition: service_started
+      gateway-service:
+        condition: service_started
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      # a los backends entra por el gateway (bonus entrega 6): /<servicio>/** se resuelve por eureka
+      DONACIONES_SERVICE_URL: http://gateway-service:8090/donaciones-service
+      # sin esto el health check de media apunta a localhost y el cartel de "servidores caidos" no se va
+      MEDIA_SERVICE_URL: http://gateway-service:8090/media-service
+      NOTIFICACIONES_SERVICE_URL: http://gateway-service:8090/notificaciones-service
+      INCENTIVOS_SERVICE_URL: http://gateway-service:8090/incentivos-service
+      LOGISTICA_SERVICE_URL: http://gateway-service:8090/logistica-service
+      AUTH_SERVICE_URL: http://gateway-service:8090/auth-service
+      JWT_SECRET: ${JWT_SECRET:-local-donatrack-jwt-secret-change-me}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8084/login/oauth2/code/google}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: webclient-service
+      RATE_LIMIT_REQUESTS_PER_MINUTE: ${RATE_LIMIT_REQUESTS_PER_MINUTE:-120}
+    ports:
+      - "127.0.0.1:8084:8084"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8084; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  # service registry (bonus entrega 6): panel en http://localhost:8761
+  discovery-service:
+    build:
+      context: .
+      dockerfile: backend/discovery-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/discovery-service
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      EUREKA_INSTANCE_HOSTNAME: discovery-service
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+    ports:
+      - "127.0.0.1:8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8761; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+  # api gateway (bonus entrega 6): /<servicio>/** -> lb://<servicio>, con rate limit por ip
+  gateway-service:
+    build:
+      context: .
+      dockerfile: backend/gateway-service/Dockerfile
+      args:
+        SERVICE_NAME: backend/gateway-service
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-true}
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
+      # solo se usan si eureka no tiene instancias del servicio (o con EUREKA_ENABLED=false)
+      AUTH_SERVICE_URL: http://auth-service:8085
+      DONACIONES_SERVICE_URL: http://donaciones-service:8080
+      NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8081
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8082
+      LOGISTICA_SERVICE_URL: http://logistica-service:8083
+      MEDIA_SERVICE_URL: http://media-service:8086
+      GATEWAY_RATE_LIMIT_REQUESTS_PER_MINUTE: ${GATEWAY_RATE_LIMIT_REQUESTS_PER_MINUTE:-1200}
+      GATEWAY_RATE_LIMIT_BURST: ${GATEWAY_RATE_LIMIT_BURST:-200}
+      METRICS_PASSWORD: ${METRICS_PASSWORD:-local-metrics-password}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy:4318/v1/traces
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8090; printf \"GET /actuator/health/readiness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n\" >&3; head -n 1 <&3 | grep -q \"200\"'"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    labels:
+      autoheal: "true"
+    networks:
+      - smartlife
+
+networks:
+  smartlife:
+    driver: bridge
+
+configs:
+  metrics_password:
+    content: ${METRICS_PASSWORD:-local-metrics-password}
+
+volumes:
+  mysql-data:
+  mongo-data:
+  media-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  alloy-data:
+  grafana-data:
+  n8n-data:

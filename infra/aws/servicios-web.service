@@ -1,0 +1,16 @@
+# Publica infra/aws/servicios.sh por http (ver servicios-web.py). Se instala una sola vez en la ec2:
+#   sudo cp infra/aws/servicios-web.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now servicios-web
+[Unit]
+Description=DonaTrack: bajar y subir servicios por http (caddy lo publica en /servicios)
+After=docker.service
+Requires=docker.service
+
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/donatrack/infra/aws/servicios-web.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Registro — DonaTrack', 'acceso', ~{::main})}">
+
+<main>
+    <div class="access-wrap">
+        <div class="access-blobs">
+            <div class="blob access-blob-green"></div>
+            <div class="blob access-blob-red"></div>
+        </div>
+
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="register-section">
+                    <div class="auth-header-register">
+                        <h1 class="auth-title">¿Cómo querés registrarte?</h1>
+                        <p class="auth-subtitle">Elegí el tipo de cuenta que querés crear</p>
+                    </div>
+
+                    <div class="entity-toggle">
+                        <a th:href="@{/acceso/register/donante?clear}"      style="text-decoration-line: none" class="entity-option">Donante</a>
+                        <a th:href="@{/acceso/register/beneficiario?clear}" style="text-decoration-line: none" class="entity-option active">Beneficiario</a>
+                    </div>
+
+                    <div th:replace="~{fragments/google :: registro}"></div>
+                </div>
+
+                <div id="beneficiario-register">
+                    <div class="auth-header-register">
+                        <h1 class="auth-title">Crear cuenta como beneficiario</h1>
+                        <p class="auth-subtitle">Registrate como beneficiario en DonaTrack</p>
+                    </div>
+                    <form class="auth-form-register" autocomplete="off" th:action="@{/acceso/register/beneficiario}" method="post">
+                        <button type="submit" name="buscar" value="1" class="sr-only" tabindex="-1" aria-hidden="true">Buscar</button>
+
+                        <section class="register-section">
+                            <div class="form-field">
+                                <label class="form-label" for="tipoEntidad">Tipo de entidad</label>
+                                <select id="tipoEntidad" name="tipoEntidad" class="form-input">
+                                    <option value="">Seleccioná una opción</option>
+                                    <option th:each="tipo : ${tiposEntidad}"
+                                            th:value="${tipo}"
+                                            th:text="${tipo}"
+                                            th:selected="${draftBen.tipoEntidad == tipo}"
+                                    ></option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="razon">Razón</label>
+                                <input id="razon" name="razon" type="text" class="form-input" placeholder="Nombre o razón social" th:value="${draftBen.razon}">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="telefono">Teléfono</label>
+                                <input id="telefono" name="telefono" type="tel" class="form-input" placeholder="+54 9 11 1234-5678" th:value="${draftBen.telefono}">
+                                <p class="form-helper">Con código de país y de área.</p>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label" for="mail">Mail del representante</label>
+                                <input id="mail" name="mail" type="email" class="form-input" placeholder="nombre@correo.com" th:value="${draftBen.mail}" th:readonly="${registroGoogle != null}">
+                                <p class="form-helper">Ahí te avisamos cuando te asignen una donación. Después podés sumar otros medios desde Mis datos.</p>
+                            </div>
+
+                            <!-- Georreferenciación disponible: provincia + dirección -->
+                            <th:block th:unless="${georefDown}">
+                                <div class="form-field">
+                                    <label class="form-label" for="provincia">Provincia</label>
+                                    <select id="provincia" name="provincia" class="form-input">
+                                        <option value="">Seleccioná una opción</option>
+                                        <option th:each="provincia : ${provincias}"
+                                                th:value="${provincia}"
+                                                th:text="${provincia}"
+                                                th:selected="${draftBen.provincia == provincia}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="form-label" for="direccion">Dirección</label>
+                                    <input id="direccion" name="direccion" type="text" class="form-input" placeholder="Mozart 2300" th:value="${draftBen.direccion}">
+                                </div>
+                            </th:block>
+
+                            <!-- Georreferenciación caída: dirección + coordenadas manuales -->
+                            <th:block th:if="${georefDown}">
+                                <div class="form-field">
+                                    <label class="form-label" for="coordenadaDireccion">Dirección</label>
+                                    <input id="coordenadaDireccion" name="coordenada.direccion" type="text" class="form-input"
+                                           placeholder="Mozart 2300"
+                                           th:value="${draftBen.coordenada?.direccion}">
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="form-label" for="coordenadaLatitud">Latitud</label>
+                                    <input id="coordenadaLatitud" name="coordenada.latitud" type="number"
+                                           step="any" min="-90" max="90" inputmode="decimal"
+                                           class="form-input" placeholder="-34.6037"
+                                           th:value="${draftBen.coordenada?.latitud}">
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="form-label" for="coordenadaLongitud">Longitud</label>
+                                    <input id="coordenadaLongitud" name="coordenada.longitud" type="number"
+                                           step="any" min="-180" max="180" inputmode="decimal"
+                                           class="form-input" placeholder="-58.3816"
+                                           th:value="${draftBen.coordenada?.longitud}">
+                                    <p class="form-helper">Ingresá las coordenadas en grados decimales.</p>
+                                </div>
+                            </th:block>
+
+                            <section class="register-section" th:if="${registroGoogle == null}">
+                                <div class="auth-header-register">
+                                    <h2 class="auth-title">Datos de acceso</h2>
+                                    <p class="auth-subtitle">Estos datos se utilizarán para iniciar sesión en DonaTrack.</p>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label" for="donanteUsername">Usuario</label>
+                                    <input id="donanteUsername" name="usuario.username" type="text" class="form-input" placeholder="juan.garcia" th:value="${draftBen.usuario.username}">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label" for="donantePassword">Contraseña</label>
+                                    <div class="password-wrapper">
+                                        <input id="donantePassword" name="usuario.contrasena" type="password" class="form-input" placeholder="••••••••" th:value="${draftBen.usuario.contrasena}">
+                                        <button type="button" class="password-toggle" data-password-toggle aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                                            <svg data-icon="eye" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                                <circle cx="12" cy="12"r="3"/>
+                                            </svg>
+                                            <svg data-icon="eye-off" hidden xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                                                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/>
+                                                <path d="M6.61 6.61A18.5 18.5 0 0 0 2 12s3 7 10 7a9.8 9.8 0 0 0 5.39-1.61"/>
+                                                <line x1="2" y1="2" x2="22" y2="22"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+                            <button type="submit" class="btn-primary mt-1">
+                                Crear cuenta
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/>
+                                    <path d="m12 5 7 7-7 7"/>
+                                </svg>
+                            </button>
+                    </form>
+                </div>
+                <p class="auth-switch-register">¿Ya tenés cuenta?
+                    <a th:href="@{/acceso/login}" class="switch-button">Iniciá Sesión</a>
+                </p>
+            </div>
+            <p class="auth-caption">DonaTrack · Gestión y Trazabilidad de Donaciones</p>
+        </div>
+    </div>
+    <script th:src="@{/js/access/register.js}"></script>
+</main>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>403 — Acceso denegado | DonaTrack</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="../assets/donatrack-logo.png" th:href="@{/assets/donatrack-logo.png}" />
+    <link rel="stylesheet" href="../css/styles.css" th:href="@{/css/styles.css}" />
+    <link rel="stylesheet" href="../css/error.css" th:href="@{/css/error.css}" />
+  </head>
+
+  <body class="error-page">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="../index.html" th:href="@{/}" class="brand">
+          <img src="../assets/donatrack-logo.png" th:src="@{/assets/donatrack-logo.png}" alt="DonaTrack" width="36" height="36" />
+          <span class="brand-name">DonaTrack</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="error-main" id="main-content">
+      <section class="error-card" aria-labelledby="error-title">
+        <div class="error-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <p class="error-code">403</p>
+        <h1 class="error-title" id="error-title">Acceso denegado</h1>
+        <p class="error-message">No tenés permisos para ver esta página. Si creés que es un error, iniciá sesión con otra cuenta.</p>
+        <div class="error-actions">
+          <a href="../acceso.html" th:href="@{/acceso}" class="btn-primary">Iniciar sesión</a>
+          <a href="../index.html" th:href="@{/}" class="btn-outline">Volver al inicio</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

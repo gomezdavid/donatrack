@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Perfil del donante', 'perfil-donante', ~{::main})}">
+<main class="content" id="main-content">
+
+    <style>
+        .perfil-encabezado {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .perfil-encabezado .page-title {
+            margin-bottom: 0;
+        }
+
+        .perfil-insignias {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+            gap: 1rem;
+        }
+
+        .perfil-insignia {
+            display: flex;
+            gap: 0.875rem;
+            align-items: flex-start;
+        }
+
+        .perfil-insignia .badge-circle {
+            flex-shrink: 0;
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .perfil-insignia-nombre {
+            font-weight: 600;
+            color: var(--foreground);
+        }
+
+        .perfil-insignia-dato {
+            font-size: 0.8125rem;
+            color: var(--muted-foreground);
+        }
+    </style>
+
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <p class="hero-eyebrow">Perfil del donante</p>
+            <div class="perfil-encabezado" th:if="${perfil != null}">
+                <h1 class="page-title" th:text="${perfil.nombre()}">Ana G.</h1>
+                <span class="status-tag tag-en-linea" data-status="entregado"
+                      th:text="${perfil.categoria()}">Colaborador</span>
+            </div>
+            <h1 class="page-title" th:if="${perfil == null}">Perfil no disponible</h1>
+        </div>
+    </section>
+
+    <section class="page-content" th:if="${perfil != null}">
+        <article class="card-panel">
+            <h2 class="card-title">Insignias</h2>
+
+            <div class="perfil-insignias" th:unless="${#lists.isEmpty(perfil.insignias())}">
+                <div class="perfil-insignia" th:each="insignia : ${perfil.insignias()}">
+                    <div class="badge-circle unlocked" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                    </div>
+                    <div>
+                        <p class="perfil-insignia-nombre" th:text="${insignia.nombre()}">Primera donación</p>
+                        <p class="perfil-insignia-dato" th:if="${insignia.categoria() != null}"
+                           th:text="'Categoría ' + ${insignia.categoria()}">Categoría Colaborador</p>
+                        <p class="perfil-insignia-dato" th:if="${insignia.fechaObtenida() != null}"
+                           th:text="'Obtenida el ' + ${#temporals.format(insignia.fechaObtenida(), 'dd/MM/yyyy')}">Obtenida el 01/09/2026</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-body" th:if="${#lists.isEmpty(perfil.insignias())}">
+                Este donante todavía no eligió mostrar ninguna insignia.
+            </p>
+        </article>
+    </section>
+</main>
+</html>

@@ -1,0 +1,12 @@
+# Deploy automatico de DonaTrack (ver infra/aws/autodeploy.sh). Instalacion en la EC2:
+#   sudo cp infra/aws/autodeploy.service infra/aws/autodeploy.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now autodeploy.timer
+[Unit]
+Description=DonaTrack: deploy automatico desde la rama deploy-aws
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/home/ubuntu/donatrack/infra/aws/autodeploy.sh

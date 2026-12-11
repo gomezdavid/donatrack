@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/donante :: layout('Incentivos', 'incentivos', ~{::main}, false)}">
+<main class="dashboard-content">
+    <!-- este bloque se vuelve a pedir cada unos segundos (incentivos.js) para ver el avance sin recargar -->
+    <div id="incentivos-contenido" th:fragment="contenido" th:attr="data-url=@{/donante/incentivos/fragmento}">
+    <h1 class="panel-banner">Misiones a Realizar</h1>
+    <p class="dashboard-subtitle">Tu categoría actual: <strong th:text="${categoriaActual}">Colaborador</strong></p>
+
+    <div class="missions-row">
+        <div class="mission-card" th:each="mision : ${misiones}"
+             th:classappend="${mision.estado == 'completed'} ? ' completed' : (${mision.estado == 'locked'} ? ' locked' : '')">
+            <div class="mission-card-icon">
+                <svg th:if="${mision.estado == 'completed'}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <svg th:if="${mision.estado == 'locked'}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <svg th:if="${mision.estado == 'disponible'}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            </div>
+            <div>
+                <p class="mission-card-title" th:text="${mision.titulo}">¡Haz tu primera donación!</p>
+                <p class="mission-card-category" th:text="${mision.categoria}">Colaborador</p>
+                <p class="mission-card-description" th:text="${mision.descripcion}">Descripción de la misión</p>
+
+                <p class="mission-card-points"
+                   th:if="${mision.estado == 'completed'}"
+                   th:text="'Completada'">Completada</p>
+
+                <p class="mission-card-points"
+                   th:if="${mision.estado != 'completed'}"
+                   th:text="${mision.progresoActual} + '/' + ${mision.progresoTotal} + ' · faltan ' + ${mision.progresoRestante}">0/1 · faltan 1</p>
+                <p class="mission-card-lock" th:if="${mision.estado == 'locked'}">Completá las misiones anteriores para desbloquearla.</p>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(misiones) and errorMessage == null}">Todavía no hay misiones disponibles.</p>
+
+    <p class="panel-banner">Mis insignias</p>
+    <p class="dashboard-subtitle">
+        Las insignias arrancan ocultas: elegí cuáles se ven en tu
+        <a class="link-arrow" th:href="@{/donantes/{id}(id=${session.userId})}">perfil público →</a>
+    </p>
+
+    <div class="badges-row">
+        <div class="badge-item insignia-item" th:each="insignia : ${insignias}"
+             th:classappend="${insignia.estado == 'locked'} ? ' locked'"
+             th:attr="data-id=${insignia.id}">
+            <div class="badge-circle" th:classappend="${insignia.estado == 'unlocked'} ? ' unlocked'">
+                <svg th:if="${insignia.estado == 'unlocked'}" xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16H5.75a2.75 2.75 0 0 1 0-5.5h.32"/><path d="M6.5 10.5a4.5 4.5 0 0 1 8.86-1.2"/><path d="M15.36 9.3A3.5 3.5 0 1 1 17 16h-9"/><path d="M9 19h5"/><circle cx="17" cy="10" r="1"/></svg>
+            </div>
+            <p class="badge-label" th:text="${insignia.nombre}">Donador Prehistórico</p>
+            <p class="mission-card-category" th:if="${insignia.categoria != null}" th:text="${insignia.categoria}">Colaborador</p>
+            <form method="post" th:if="${insignia.id != null}"
+                  th:action="@{/donante/incentivos/insignias/{id}/visibilidad(id=${insignia.id})}">
+                <input type="hidden" name="visible" th:value="${!insignia.visible}">
+                <button type="submit" class="insignia-visibilidad"
+                        th:classappend="${insignia.visible} ? ' visible'"
+                        th:attr="aria-label=${insignia.visible} ? 'Ocultar ' + ${insignia.nombre} + ' de tu perfil público' : 'Mostrar ' + ${insignia.nombre} + ' en tu perfil público'"
+                        th:text="${insignia.visible} ? 'Visible · ocultar' : 'Oculta · mostrar'">Oculta · mostrar</button>
+            </form>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(insignias) and errorMessage == null}">Todavía no obtuviste insignias: completá misiones para ganarlas.</p>
+    </div>
+    <style>
+        .insignia-item {
+            width: 7.5rem;
+        }
+
+        /* el boton ocupa 48px de alto para que sea facil de tocar */
+        .insignia-visibilidad {
+            min-height: 3rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted-foreground);
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .insignia-visibilidad.visible {
+            border-color: var(--primary-40);
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .insignia-visibilidad:focus-visible {
+            outline: 2px solid var(--ring);
+            outline-offset: 2px;
+        }
+    </style>
+    <script th:src="@{/js/incentivos.js}" defer></script>
+</main>
+</html>

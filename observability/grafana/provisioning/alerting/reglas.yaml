@@ -1,0 +1,190 @@
+apiVersion: 1
+
+# reglas de alerta de grafana. Aca grafana no reemplaza variables de entorno, asi que
+# $labels y $values van tal cual (en notificaciones.yaml y los datasources si se reemplazan)
+groups:
+  - orgId: 1
+    name: donatrack-servicios
+    folder: DonaTrack
+    interval: 30s
+    rules:
+      - uid: donatrack-servicio-caido
+        title: Servicio caido
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: up
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [1]
+        noDataState: NoData
+        execErrState: Error
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.job }} esta caido'
+          description: 'Prometheus no puede leer /actuator/prometheus de {{ $labels.instance }} hace mas de 1 minuto. Si el contenedor sigue vivo pero colgado, autoheal lo reinicia cuando el healthcheck lo marca unhealthy.'
+          dashboard: /d/donatrack-servicios/donatrack-servicios?var-service={{ $labels.job }}
+
+      - uid: donatrack-errores-5xx
+        title: Muchos errores 5xx
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              # solo cuenta si hubo al menos 3 requests por minuto, con menos un solo error da 100%
+              expr: |
+                (
+                  sum by (job) (rate(http_server_requests_seconds_count{status=~"5..", uri!~"/actuator.*"}[5m]))
+                  /
+                  sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))
+                )
+                and on (job)
+                sum by (job) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m])) > 0.05
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.job }} responde con errores 5xx'
+          description: 'Mas del 5% de los requests de {{ $labels.job }} terminaron en 5xx en los ultimos 5 minutos (valor actual: {{ humanizePercentage $values.A.Value }}). Revisar los logs con level ERROR y las trazas con error.'
+          dashboard: /d/donatrack-servicios/donatrack-servicios?var-service={{ $labels.job }}
+
+      - uid: donatrack-latencia-p95
+        title: Latencia p95 alta
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |
+                histogram_quantile(0.95,
+                  sum by (job, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))
+                )
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [1]
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.job }} esta lento'
+          description: 'El p95 de los requests de {{ $labels.job }} supera 1s hace 5 minutos (valor actual: {{ humanizeDuration $values.A.Value }}). En el panel de latencia los exemplars llevan a las trazas lentas.'
+          dashboard: /d/donatrack-servicios/donatrack-servicios?var-service={{ $labels.job }}
+
+      - uid: donatrack-servicio-reiniciado
+        title: Servicio reiniciado
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              # process_start_time_seconds cambia cada vez que arranca la jvm: crash, autoheal o redeploy
+              expr: changes(process_start_time_seconds[15m])
+              instant: true
+              range: false
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.job }} se reinicio'
+          description: '{{ $labels.job }} arranco {{ $values.A.Value }} vez/veces en los ultimos 15 minutos. Si se repite es un loop de reinicios: mirar los logs previos al reinicio.'
+          dashboard: /d/donatrack-servicios/donatrack-servicios?var-service={{ $labels.job }}
+
+      - uid: donatrack-contenedor-unhealthy
+        title: Contenedor unhealthy reiniciado por autoheal
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: loki
+            model:
+              refId: A
+              # autoheal loguea "Container /<nombre> (<id>) found to be unhealthy - Restarting container now ..."
+              expr: 'sum by (contenedor) (count_over_time({service="autoheal"} |= "found to be unhealthy" | regexp "Container /(?P<contenedor>[^ ]+) " [10m]))'
+              queryType: instant
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'autoheal reinicio {{ $labels.contenedor }}'
+          description: 'El healthcheck de {{ $labels.contenedor }} fallo varias veces seguidas (contenedor unhealthy) y autoheal lo reinicio en los ultimos 10 minutos.'

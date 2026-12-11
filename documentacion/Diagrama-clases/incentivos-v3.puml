@@ -1,0 +1,168 @@
+@startuml
+
+package "dominio" {
+
+  class Donante {
+    + Long id
+    + String nombre
+    + String apellido
+    + String contactoDefault
+    + Long destinatarioId
+    + LocalDateTime ultimaInteraccion
+    + Integer categoriaActualIdx
+    --
+    + getCategoriaActual() : ProgresoCategoria
+    + getNombreCategoria() : String
+    + getMisionActual() : ProgresoMision
+    + misionesCompletadas() : List<ProgresoMision>
+  }
+
+  class SubDonacion {
+    + Long id
+    + LocalDateTime fecha
+    + Double cantidad
+    + String categoria
+    + String subCategoria
+    + EstadoDonacion estado
+    + Long beneficiarioAsignadoId
+  }
+
+  enum EstadoDonacion {
+    Deposito
+    Asignado
+    ListoEntrega
+    EnTraslado
+    Entregado
+    EntregaFallida
+    Vencido
+  }
+
+  ' ---------- CATALOGO (entidades persistentes) ----------
+  class Categoria {
+    + Long id
+    + String nombre
+    + Integer orden
+  }
+
+  class DefinicionMision {
+    + Long id
+    + String nombre
+    + String descripcion
+    + Integer objetivo
+    + TipoProgreso tipo
+    --
+    + crearProgreso() : ProgresoMision
+  }
+
+  enum TipoProgreso {
+    COMPLETITUD
+    RACHA
+    DONACIONES_EXITOSAS
+    HABIL
+  }
+
+  Categoria "1" *-- "0..*" DefinicionMision : misiones
+  DefinicionMision ..> TipoProgreso
+
+  ' ---------- FACTORY (crea el catalogo) ----------
+  class FactoryCategorias {
+    {static} - List<Categoria> DEFINICIONES
+    --
+    {static} + getDefiniciones() : List<Categoria>
+    {static} + crearCategorias() : List<Categoria>
+    {static} + crearProgresos() : List<ProgresoCategoria>
+  }
+  FactoryCategorias ..> Categoria : crea
+  FactoryCategorias ..> DefinicionMision : crea
+  FactoryCategorias ..> ProgresoCategoria : crea
+
+  ' ---------- PROGRESO (herencia JOINED) ----------
+  abstract class ProgresoMision {
+    + Long id
+    + LocalDateTime fechaCompletado
+    # DefinicionMision definicion
+    --
+    + getDefinicion() : DefinicionMision
+    + getProgresoTotal() : Integer
+    + getFechaCompletado() : LocalDateTime
+    {abstract} + registrarDonacion(SubDonacion) : void
+    {abstract} + progresoActual() : Integer
+    {abstract} + estaCompletada() : boolean
+    + resetear() : void
+  }
+
+  class ProgresoCompletitud {
+    + Set<String> categoriasDonadas
+  }
+
+  class ProgresoHabilDonador {
+    + Double mayorOperacion
+  }
+
+  class ProgresoDonacionesExitosas {
+    + Integer contador
+  }
+
+  class ProgresoRacha {
+    + Integer mesesConsecutivos
+    + LocalDateTime ultimaDonacion
+    --
+    + chequearVigencia() : void
+  }
+
+  ProgresoMision <|-- ProgresoCompletitud
+  ProgresoMision <|-- ProgresoHabilDonador
+  ProgresoMision <|-- ProgresoDonacionesExitosas
+  ProgresoMision <|-- ProgresoRacha
+  ProgresoMision "1" o-- "1" DefinicionMision : definicion
+
+  ' ---------- VALUE OBJECTS (no persistentes) ----------
+  class ProgresoCategoria <<value object>> {
+    + Categoria categoria
+    + List<ProgresoMision> progresos
+    + Integer indiceActual
+    --
+    + getMisionActual() : ProgresoMision
+    + misionesCompletadas() : List<ProgresoMision>
+    + avanzar() : boolean
+    + terminada() : boolean
+  }
+
+  class MetricasDonacion <<value object>> {
+    + Set<Long> historialDonaciones
+    + Set<Long> organizacionesAyudadas
+    + Map<YearMonth, Set<Long>> donacionesPorPeriodo
+  }
+
+  ' ---------- INSIGNIA ----------
+  class Insignia {
+    + Long id
+    + String nombre
+    + String descripcionMision
+    + LocalDateTime fechaObtenida
+    + boolean visible
+  }
+
+  ' ---------- RANKING ----------
+  class Ranking {
+    + YearMonth periodo
+    + List<RankingEntry> top
+  }
+  class RankingEntry {
+    + Long donanteId
+    + String nombre
+    + Integer misionesCumplidas
+  }
+  Ranking "1" *-- "0..*" RankingEntry
+
+  ' ---------- RELACIONES DEL DONANTE ----------
+  Donante "1" o-- "0..*" ProgresoCategoria : progresos
+  Donante "1" o-- "0..*" Insignia : insignias
+  Donante "1" o-- "0..*" SubDonacion : donaciones
+  Donante "1" o-- "1" MetricasDonacion : metricas
+  SubDonacion ..> EstadoDonacion
+  ProgresoCategoria "1" o-- "0..*" ProgresoMision : progresos
+  ProgresoCategoria "1" o-- "1" Categoria : definicion
+}
+
+@enduml

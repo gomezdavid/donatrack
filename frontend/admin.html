@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Administrador · DonaTrack</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="assets/donatrack-logo.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+
+  <body>
+    <div class="admin-app">
+      <!-- ── Sidebar ─────────────────────────────────────────── -->
+      <aside class="admin-sidebar" id="admin-sidebar">
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Alternar menú" title="Alternar menú">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          Menu
+        </button>
+
+        <nav class="sidebar-nav">
+          <button class="sidebar-link active" data-section="registrar" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+            Registrar
+          </button>
+          <button class="sidebar-link" data-section="depositos" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21V12h6v9"/></svg>
+            Depositos
+          </button>
+          <button class="sidebar-link" data-section="asignar" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+            Asignar Donacion
+          </button>
+          <button class="sidebar-link" data-section="camiones" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            Administrar camiones
+          </button>
+          <button class="sidebar-link" data-section="metricas" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            Metricas
+          </button>
+          <button class="sidebar-link" data-section="importar" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15c.7-1.2 1-2.5.8-3.9-.4-3-2.9-5.4-6-5.6h-.3A6.5 6.5 0 1 0 5.6 15"/><polyline points="16 16 12 12 8 16"/><line x1="12" x2="12" y1="12" y2="21"/></svg>
+            Importar CSV
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a href="acceso.html" class="sidebar-link logout-link" style="text-decoration:none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Salir
+          </a>
+        </div>
+      </aside>
+
+      <!-- ── Main ────────────────────────────────────────────── -->
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <h1 class="admin-topbar-title" id="topbar-title">Panel de Administrador</h1>
+          <div class="admin-topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notificaciones" title="Notificaciones">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+              <span class="notif-dot"></span>
+            </button>
+            <button class="icon-button" type="button" aria-label="Cuenta" title="Cuenta">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="admin-content">
+          <!-- ── Registrar ───────────────────────────────────── -->
+          <section class="admin-section" id="section-registrar">
+            <div class="panel-grid cols-2">
+              <div class="panel-card">
+                <div class="panel-card-header">Personas Donantes</div>
+                <div class="panel-card-body">
+                  <div class="search-input-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" class="form-input" id="donor-search" placeholder="Buscar" />
+                  </div>
+                  <ul class="donor-list" id="donor-list">
+                    <li class="active" data-donor="John Doe 1">John Doe 1</li>
+                    <li data-donor="John Doe 2">John Doe 2</li>
+                    <li data-donor="John Doe 3">John Doe 3</li>
+                    <li data-donor="John Doe 4">John Doe 4</li>
+                    <li data-donor="John Doe 5">John Doe 5</li>
+                    <li data-donor="John Doe 6">John Doe 6</li>
+                    <li data-donor="John Doe 7">John Doe 7</li>
+                    <li data-donor="John Doe 8">John Doe 8</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-header">Registrar Donacion</div>
+                <form class="panel-card-body" id="donacion-form">
+                  <div class="form-field">
+                    <label class="form-label" for="donante-dni">Donante DNI/CUIT</label>
+                    <input type="text" class="form-input" id="donante-dni" placeholder="Ej. 30-12345678-9" value="John Doe 1" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="categoria">Categoria</label>
+                    <select class="form-input" id="categoria">
+                      <option value="">Seleccionar categoría</option>
+                      <option>Comida</option>
+                      <option>Abrigo</option>
+                      <option>Útiles escolares</option>
+                      <option>Higiene</option>
+                      <option>Otros</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="subcategoria">Subcategoria</label>
+                    <input type="text" class="form-input" id="subcategoria" placeholder="Ej. Enlatados" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="descripcion">Descripcion</label>
+                    <input type="text" class="form-input" id="descripcion" placeholder="Descripción breve" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="cantidad">Cantidad</label>
+                    <input type="number" min="1" class="form-input" id="cantidad" placeholder="0" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input type="date" class="form-input" id="fecha" />
+                  </div>
+                  <button type="submit" class="btn-primary btn-inline mt-2" style="align-self:flex-end;">Registrar donacion</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Depositos ───────────────────────────────────── -->
+          <section class="admin-section" id="section-depositos" hidden>
+            <div class="panel-card">
+              <div class="panel-card-header">Inventario en Deposito</div>
+              <div class="panel-card-body">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Id</th>
+                        <th>Donante</th>
+                        <th>Categoria</th>
+                        <th>Vence</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="deposito-table-body">
+                      <tr data-id="12">
+                        <td>12</td>
+                        <td>John Doe</td>
+                        <td>Comida</td>
+                        <td>12/12/2026</td>
+                        <td>
+                          <select class="status-select" data-status-select>
+                            <option value="disponible">Disponible</option>
+                            <option value="vencido" selected>Vencido</option>
+                          </select>
+                        </td>
+                      </tr>
+                      <tr data-id="1">
+                        <td>1</td>
+                        <td>John Doe 1</td>
+                        <td>Abrigo</td>
+                        <td class="muted-cell">—</td>
+                        <td>
+                          <select class="status-select" data-status-select>
+                            <option value="disponible" selected>Disponible</option>
+                            <option value="vencido">Vencido</option>
+                          </select>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Asignar Donacion ────────────────────────────── -->
+          <section class="admin-section" id="section-asignar" hidden>
+            <div class="panel-card">
+              <div class="panel-card-header">
+                Ejecutar algoritmo de asignacion
+                <button class="btn-primary btn-sm" id="run-algorithm" type="button">Ejecutar algoritmo</button>
+              </div>
+              <div class="panel-card-body">
+                <p class="text-body" style="margin:0 0 -0.25rem;">Resultados:</p>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Donacion</th>
+                        <th>Categoria</th>
+                        <th>Recomendado</th>
+                        <th>Buscar/asignar otra entidad</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1</td>
+                        <td>Ropa</td>
+                        <td><span class="badge badge-success">Hogar de niños</span></td>
+                        <td>
+                          <div class="row-actions">
+                            <button class="action-link" type="button">Buscar otra</button>
+                            <button class="action-link" type="button">Asignar</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Administrar camiones ────────────────────────── -->
+          <section class="admin-section" id="section-camiones" hidden>
+            <div class="panel-card">
+              <div class="panel-card-header">
+                Administrar camiones
+                <button class="btn-primary btn-sm" id="add-camion" type="button">+ Agregar camión</button>
+              </div>
+              <div class="panel-card-body">
+                <p class="text-body" style="margin:0 0 -0.25rem;">Resultados:</p>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Id</th>
+                        <th>Patente</th>
+                        <th>Estado</th>
+                        <th>Accion</th>
+                      </tr>
+                    </thead>
+                    <tbody id="camiones-table-body">
+                      <tr data-id="1">
+                        <td>1</td>
+                        <td>ABC123</td>
+                        <td>
+                          <select class="status-select" data-status-select>
+                            <option value="disponible" selected>Disponible</option>
+                            <option value="en-uso">En uso</option>
+                            <option value="mantenimiento">Mantenimiento</option>
+                          </select>
+                        </td>
+                        <td>
+                          <div class="row-actions">
+                            <button class="action-link" type="button">Editar</button>
+                            <button class="action-link danger" type="button">Eliminar</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Metricas ─────────────────────────────────────── -->
+          <section class="admin-section" id="section-metricas" hidden>
+            <div class="panel-grid">
+              <div class="panel-card">
+                <div class="panel-card-header">
+                  Ranking de donantes mas activos
+                  <div class="metrics-toolbar">
+                    <label class="form-label" for="mes-select" style="font-weight:400;">Seleccionar mes</label>
+                    <select class="form-input" id="mes-select">
+                      <option>Agosto 2026</option>
+                      <option>Julio 2026</option>
+                      <option>Junio 2026</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="panel-card-body">
+                  <p class="text-body" style="margin:0 0 -0.25rem; text-transform:uppercase; font-size:0.75rem; font-weight:600; letter-spacing:0.04em;">Top donantes</p>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Id</th>
+                          <th>Nombre</th>
+                          <th>Donaciones</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>1</td>
+                          <td>John Doe</td>
+                          <td>120</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-header">Historial rankings anteriores</div>
+                <div class="panel-card-body">
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Id</th>
+                          <th>Nombre</th>
+                          <th>Donaciones</th>
+                          <th>Mes</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>2</td>
+                          <td>Pepito</td>
+                          <td>134</td>
+                          <td>Abril 2022</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Importar CSV ─────────────────────────────────── -->
+          <section class="admin-section" id="section-importar" hidden>
+            <div class="panel-card" style="max-width:32rem;">
+              <div class="panel-card-header">Importar CSV</div>
+              <div class="panel-card-body">
+                <div class="dropzone" id="dropzone">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15c.7-1.2 1-2.5.8-3.9-.4-3-2.9-5.4-6-5.6h-.3A6.5 6.5 0 1 0 5.6 15"/><polyline points="16 16 12 12 8 16"/><line x1="12" x2="12" y1="12" y2="21"/></svg>
+                  <p class="dropzone-title">Elegir archivo</p>
+                  <p class="dropzone-hint">Arrastrá tu archivo aquí o hacé clic para buscarlo (.csv, hasta 10.000 filas)</p>
+                  <input type="file" id="csv-input" accept=".csv" hidden />
+                </div>
+                <div class="file-chip" id="file-chip">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span id="file-name"></span>
+                  <button type="button" id="file-remove" aria-label="Quitar archivo" title="Quitar archivo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="panel-card-footer">
+                <button type="button" class="btn-primary btn-inline" id="upload-csv">Subir</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

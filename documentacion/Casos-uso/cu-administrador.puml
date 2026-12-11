@@ -1,0 +1,49 @@
+@startuml
+'https://plantuml.com/use-case-diagram
+left to right direction
+
+actor :admin: as "administrador"
+
+
+rectangle "Sistema de informacion Donatrack"  {
+    /'-------------'/
+    /'  CU Admin   '/
+    /'-------------'/
+
+	usecase " Registrar\n usuario" as RU
+	usecase " Iniciar\n sesión" as IS
+
+	usecase " Registrar\n donacion" as RgD
+	usecase " Gestionar\n usuario" as GU
+	usecase " Gestionar\n donación" as GD
+	usecase " Gestionar\n necesidad" as GN
+	usecase " Gestionar\n transporte" as GT
+	usecase " Importar\n tabla\n de usuario" as ITU
+	usecase " Consultar\n ranking de\n donantes" as CRD
+
+    /'-------------'/
+    /'   include   '/
+    /'   extends   '/
+    /'-------------'/
+	RgD ..> IS : "<<include>>"
+    GU  ..> IS : "<<include>>"
+    GD  ..> IS : "<<include>>"
+    GN  ..> IS : "<<include>>"
+    GT  ..> IS : "<<include>>"
+    ITU ..> IS : "<<include>>"
+    CRD ..> IS : "<<include>>"
+
+
+
+	RU .> RgD : "<<extend>>"
+}
+:admin: --> RgD
+:admin: --> GU
+:admin: --> GD
+:admin: --> GN
+:admin: --> GT
+:admin: --> ITU
+:admin: --> CRD
+
+
+@enduml

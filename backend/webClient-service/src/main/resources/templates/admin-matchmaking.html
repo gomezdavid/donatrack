@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout('Parámetros de asignación', ${activeSection}, ~{::main})}">
+<main th:with="valores=${ingresados != null ? ingresados : parametros}">
+    <!-- ── Parametros del matchmaking ─────────────────────── -->
+    <section class="admin-section" id="section-matchmaking">
+        <div class="panel-grid cols-2">
+            <div class="panel-card">
+                <div class="panel-card-header">Pesos de los algoritmos de asignación</div>
+                <div class="panel-card-body">
+                    <form class="donor-create-form" id="matchmaking-form" autocomplete="off"
+                          th:action="@{/admin/matchmaking}" method="post">
+                        <p class="text-body" style="margin:0;">
+                            <strong>Compatibilidad semántica</strong>: S = a1·χ1 + a2·χ2 + a3·χ3.
+                            Los tres pesos tienen que sumar 1 (100%).
+                        </p>
+                        <div class="form-field required">
+                            <label class="form-label" for="peso-textual">Peso textual (a1)</label>
+                            <input type="number" class="form-input" id="peso-textual" name="pesoTextual"
+                                   min="0" max="1" step="0.01" required placeholder="Ej. 0.40"
+                                   aria-describedby="peso-textual-ayuda"
+                                   th:value="${valores?.pesoTextual()}">
+                            <span class="form-helper" id="peso-textual-ayuda">Qué tanto importa que la descripción de la necesidad coincida con el nombre del bien.</span>
+                        </div>
+                        <div class="form-field required">
+                            <label class="form-label" for="peso-volumen">Peso del volumen (a2)</label>
+                            <input type="number" class="form-input" id="peso-volumen" name="pesoVolumen"
+                                   min="0" max="1" step="0.01" required placeholder="Ej. 0.40"
+                                   aria-describedby="peso-volumen-ayuda"
+                                   th:value="${valores?.pesoVolumen()}">
+                            <span class="form-helper" id="peso-volumen-ayuda">Qué tanto importa que la cantidad donada se parezca a la que se pidió.</span>
+                        </div>
+                        <div class="form-field required">
+                            <label class="form-label" for="peso-tipo">Peso del tipo de necesidad (a3)</label>
+                            <input type="number" class="form-input" id="peso-tipo" name="pesoTipo"
+                                   min="0" max="1" step="0.01" required placeholder="Ej. 0.20"
+                                   aria-describedby="peso-tipo-ayuda"
+                                   th:value="${valores?.pesoTipo()}">
+                            <span class="form-helper" id="peso-tipo-ayuda">Qué tanto importa la urgencia: las extraordinarias puntúan 1 y las recurrentes 0.5.</span>
+                        </div>
+                        <p class="form-helper" id="suma-pesos" aria-live="polite">Suma de los pesos: -</p>
+
+                        <p class="text-body" style="margin:0.5rem 0 0;">
+                            <strong>Prioridad a sub-atendidos</strong>: S = 1 / (1 + α·donaciones recibidas en el trimestre).
+                        </p>
+                        <div class="form-field required">
+                            <label class="form-label" for="factor-suavizado">Factor de suavizado (α)</label>
+                            <input type="number" class="form-input" id="factor-suavizado" name="factorSuavizado"
+                                   min="0.01" max="1" step="0.01" required placeholder="Ej. 0.10"
+                                   aria-describedby="factor-suavizado-ayuda"
+                                   th:value="${valores?.factorSuavizado()}">
+                            <span class="form-helper" id="factor-suavizado-ayuda">Entre 0 y 1. Cuanto más chico, más despacio baja el puntaje de una entidad a medida que recibe donaciones.</span>
+                        </div>
+
+                        <div class="row-actions" style="justify-content:flex-end; gap:0.75rem;">
+                            <button type="button" class="btn-secondary btn-inline" data-restaurar
+                                    data-peso-textual="0.4" data-peso-volumen="0.4" data-peso-tipo="0.2" data-factor-suavizado="0.1">
+                                Usar valores de la consigna
+                            </button>
+                            <button type="submit" class="btn-primary btn-inline">Guardar parámetros</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">Cómo se usan</div>
+                <div class="panel-card-body">
+                    <p class="text-body">
+                        El matchmaking corre todas las noches con las donaciones en depósito y también a demanda desde
+                        <a th:href="@{/admin(seccion='asignar')}">Asignar Donación</a>. Cada ejecución toma los valores
+                        guardados en ese momento; los rankings que ya estaban calculados no cambian hasta la próxima.
+                    </p>
+                    <p class="text-body" th:if="${parametros != null and parametros.porDefecto()}">
+                        Todavía no se modificaron: se están usando los valores de ejemplo de la consigna
+                        (a1 = 0.4, a2 = 0.4, a3 = 0.2 y α = 0.1).
+                    </p>
+                    <p class="text-body" th:if="${parametros != null and !parametros.porDefecto() and parametros.fechaModificacion() != null}"
+                       th:text="'Última modificación: ' + ${#temporals.format(parametros.fechaModificacion(), 'dd/MM/yyyy HH:mm')}
+                                + (${parametros.usuarioModificacion() != null} ? ' por ' + ${parametros.usuarioModificacion()} : '') + '.'">
+                        Última modificación: 01/12/2026 10:00 por admin.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <script th:src="@{/js/matchmaking.js}" defer></script>
+</main>
+</html>

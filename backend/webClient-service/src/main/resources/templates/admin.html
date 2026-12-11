@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout('Panel de Administrador', ${activeSection}, ~{::main})}">
+<main>
+    <!-- ── Registrar ─────────────────────────────────────── -->
+    <section class="admin-section" id="section-registrar" th:hidden="${activeSection != 'registrar'}">
+        <div class="panel-grid cols-2">
+            <div class="panel-card">
+                <div class="panel-card-header">Personas Donantes</div>
+                <div class="panel-card-body">
+                    <form class="donor-toolbar" th:action="@{/admin}" method="get">
+                        <input type="hidden" name="seccion" th:value="${activeSection}"/>
+                        <input type="hidden" name="page" value="0"/>
+                        <div class="search-input-wrap">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" class="form-input" id="donor-search" name="q"
+                                   th:value="${currentQ}" placeholder="Buscar por nombre, razón social o documento">
+                        </div>
+                        <div class="toolbar-size">
+                            <label for="page-size">Mostrar</label>
+                            <select class="form-input" id="page-size" name="size">
+                                <option value="1"  th:selected="${currentSize == 1}">1</option>
+                                <option value="5"  th:selected="${currentSize == 5}">5</option>
+                                <option value="10" th:selected="${currentSize == 10}">10</option>
+                                <option value="20" th:selected="${currentSize == 20}">20</option>
+                                <option value="50" th:selected="${currentSize == 50}">50</option>
+                            </select>
+                        </div>
+                    </form>
+
+                    <div class="table-wrap donor-table">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre / Razón social</th>
+                                    <th>Nombre de usuario</th>
+                                    <th>DNI/CUIT</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="donante : ${donantesPage.elementos()}">
+                                    <td th:text="${donante.tipoDonante() == 'HUMANO'} ? ${donante.nombre() + ' ' + donante.apellido()} : ${donante.razonSocial()}">Nombre Donante</td>
+                                    <td th:text="${donante.usuario() != null ? donante.usuario().username() : '-'}">email@mail.com</td>
+                                    <td th:text="${donante.documento()}">35123456</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(donantesPage.elementos())}">
+                                    <td colspan="3" class="empty-row">No se encontraron donantes</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <nav class="pagination" th:if="${donantesPage.totalPag() > 1}" aria-label="Paginación de donantes">
+                        <a class="page-btn" th:if="${donantesPage.numeroPag() > 0}"
+                           th:href="@{/admin(seccion=${activeSection}, page=${donantesPage.numeroPag() - 1}, size=${currentSize}, q=${currentQ})}">‹</a>
+
+                        <th:block th:each="p : ${pageWindow}">
+                            <span class="page-dots" th:if="${p == null}">…</span>
+                            <a th:if="${p != null}"
+                               class="page-btn"
+                               th:classappend="${p == donantesPage.numeroPag()} ? 'active'"
+                               th:attr="aria-current=${p == donantesPage.numeroPag()} ? 'page'"
+                               th:href="@{/admin(seccion=${activeSection}, page=${p}, size=${currentSize}, q=${currentQ})}"
+                               th:text="${p + 1}">1</a>
+                        </th:block>
+
+                        <a class="page-btn" th:if="${donantesPage.numeroPag() + 1 < donantesPage.totalPag()}"
+                           th:href="@{/admin(seccion=${activeSection}, page=${donantesPage.numeroPag() + 1}, size=${currentSize}, q=${currentQ})}">›</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">Registrar Donante</div>
+                <div class="panel-card-body">
+                    <form class="tipo-switch" th:action="@{/admin}" method="get">
+                        <input type="hidden" name="seccion" th:value="${activeSection}"/>
+                        <input type="hidden" name="page" th:value="${donantesPage.numeroPag()}"/>
+                        <input type="hidden" name="size" th:value="${currentSize}"/>
+                        <input type="hidden" name="q" th:value="${currentQ}"/>
+                        <button type="submit" name="tipo" value="HUMANO"
+                                th:classappend="${tipoDonante == 'HUMANO'} ? 'active'">Persona humana</button>
+                        <button type="submit" name="tipo" value="JURIDICO"
+                                th:classappend="${tipoDonante == 'JURIDICO'} ? 'active'">Persona jurídica</button>
+                    </form>
+
+                    <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'registro'}">Donante registrado correctamente</div>
+                    <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'registro'}">No se pudo registrar el donante. Verificá los campos.</div>
+
+                    <form class="donor-create-form" id="donante-form" autocomplete="off"
+                          th:action="@{/admin/donantes}" method="post">
+                        <input type="hidden" name="tipoDonante" th:value="${tipoDonante}"/>
+
+                        <div class="form-field">
+                            <label class="form-label" for="documento"
+                                   th:text="${tipoDonante == 'HUMANO'} ? 'DNI' : 'CUIT'">DNI</label>
+                            <input type="text" class="form-input" id="documento" name="documento" required
+                                   th:placeholder="${tipoDonante == 'HUMANO'} ? 'Ej. 12.345.678' : 'Ej. 30-12345678-9'">
+                        </div>
+
+                        <th:block th:if="${tipoDonante == 'HUMANO'}">
+                            <div class="form-field">
+                                <label class="form-label" for="nombre">Nombre</label>
+                                <input type="text" class="form-input" id="nombre" name="nombre" placeholder="Juan" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="apellido">Apellido</label>
+                                <input type="text" class="form-input" id="apellido" name="apellido" placeholder="Pérez" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="fechaNacimiento">Fecha de nacimiento</label>
+                                <input type="date" class="form-input" id="fechaNacimiento" name="fechaNacimiento"
+                                       th:min="${fechaMinNacimiento}" th:max="${fechaMaxNacimiento}" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="genero">Género</label>
+                                <input type="text" class="form-input" id="genero" name="genero" placeholder="Ej. Femenino" required>
+                            </div>
+                        </th:block>
+
+                        <th:block th:if="${tipoDonante == 'JURIDICO'}">
+                            <div class="form-field">
+                                <label class="form-label" for="razonSocial">Razón social</label>
+                                <input type="text" class="form-input" id="razonSocial" name="razonSocial"
+                                       placeholder="Mi Organización S.A." required>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="tipoOrganizacion">Tipo de organización</label>
+                                <select class="form-input" id="tipoOrganizacion" name="tipoOrganizacion" required>
+                                    <option value="">Seleccionar tipo</option>
+                                    <option th:each="op : ${tipoOrganizaciones}" th:value="${op}" th:text="${op}">ONG</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="rubro">Rubro</label>
+                                <select class="form-input" id="rubro" name="rubro" required>
+                                    <option value="">Seleccionar rubro</option>
+                                    <option th:each="op : ${rubros}" th:value="${op}" th:text="${op}">SALUD</option>
+                                </select>
+                            </div>
+                        </th:block>
+
+                        <div class="form-field">
+                            <label class="form-label" for="email">Email (medio de contacto)</label>
+                            <input type="email" class="form-input" id="email" name="email"
+                                   placeholder="donante@correo.com" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="contrasena">Contraseña</label>
+                            <input type="password" class="form-input" id="contrasena" name="contrasena"
+                                   minlength="6" placeholder="Mínimo 6 caracteres" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="direccion">Dirección</label>
+                            <input type="text" class="form-input" id="direccion" name="direccion"
+                                   placeholder="Direccion altura, provincia" required>
+                        </div>
+                        <button type="submit" class="btn-primary btn-inline mt-2" style="align-self:flex-end;">Registrar donante</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Depositos ─────────────────────────────────────── -->
+    <section class="admin-section" id="section-depositos" th:hidden="${activeSection != 'depositos'}">
+        <div class="panel-grid cols-2">
+            <div class="panel-card">
+                <div class="panel-card-header">Subdonaciones en Depósito</div>
+                <div class="panel-card-body">
+                    <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'estado'}">Estado actualizado correctamente</div>
+                    <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'estado'}">No se pudo actualizar el estado. Verificá los campos.</div>
+                    <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'donacion'}">Donación registrada correctamente</div>
+                    <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'donacion'}">No se pudo registrar la donación.</div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Donante</th>
+                                    <th>Subcategoria</th>
+                                    <th>Cantidad</th>
+                                    <th>Vence</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deposito-table-body">
+                                <tr th:each="sub : ${depositosPage.elementos()}">
+                                    <td th:text="${sub.id()}">12</td>
+                                    <td th:text="${sub.donanteNombre() != null} ? ${sub.donanteNombre()} : '—'">John Doe</td>
+                                    <td th:text="${sub.subCategoria().descripcion()}">Enlatados</td>
+                                    <td th:text="${sub.cantidad() + ' ' + sub.subCategoria().unidad()}">4 UNIDADES</td>
+                                    <td th:classappend="${sub.vencimiento() == null} ? 'muted-cell' : (${sub.vencimiento() < T(java.time.LocalDate).now()} ? 'cell-vencida' : '')"
+                                        th:text="${sub.vencimiento() != null} ? ${#temporals.format(sub.vencimiento(), 'dd/MM/yyyy')} : '—'">12/12/2026</td>
+                                    <td>
+                                        <form class="estado-form" method="post"
+                                              th:action="@{/admin/donaciones/subdonaciones/{id}/estado(id=${sub.id()}, page=${depositosPage.numeroPag()}, size=${depositosPage.tamanoPag()})}">
+                                            <input type="hidden" name="razon" value=""/>
+                                            <!-- desde aca solo se marca vencida una donacion en deposito: vencida es final
+                                                 y los demas cambios los hacen la asignacion y logistica -->
+                                            <select class="status-select" data-estado-select name="estado"
+                                                    th:disabled="${sub.estado() != 'Deposito'}">
+                                                <option value="Deposito" th:if="${sub.estado() == 'Deposito'}" selected>En depósito</option>
+                                                <option value="Vencido" th:if="${sub.estado() == 'Deposito' or sub.estado() == 'Vencido'}"
+                                                        th:selected="${sub.estado() == 'Vencido'}">Vencida</option>
+                                                <option th:unless="${sub.estado() == 'Deposito' or sub.estado() == 'Vencido'}"
+                                                        th:value="${sub.estado()}" selected
+                                                        th:text="${sub.estado() == 'ListoEntrega'} ? 'Lista para entregar' : ${sub.estado()}">Asignado</option>
+                                            </select>
+                                            <button type="submit" class="action-link"
+                                                    th:disabled="${sub.estado() != 'Deposito'}">Aplicar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(depositosPage.elementos())}">
+                                    <td colspan="6" class="empty-row">No hay donaciones en el deposito</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <nav class="pagination" th:if="${depositosPage.totalPag() > 1}" aria-label="Paginación de depósito">
+                        <a class="page-btn" th:if="${depositosPage.numeroPag() > 0}"
+                           th:href="@{/admin(seccion='depositos', page=${depositosPage.numeroPag() - 1}, size=${depositosPage.tamanoPag()})}">‹</a>
+
+                        <th:block th:each="p : ${depositosWindow}">
+                            <span class="page-dots" th:if="${p == null}">…</span>
+                            <a th:if="${p != null}"
+                               class="page-btn"
+                               th:classappend="${p == depositosPage.numeroPag()} ? 'active'"
+                               th:attr="aria-current=${p == depositosPage.numeroPag()} ? 'page'"
+                               th:href="@{/admin(seccion='depositos', page=${p}, size=${depositosPage.tamanoPag()})}"
+                               th:text="${p + 1}">1</a>
+                        </th:block>
+
+                        <a class="page-btn" th:if="${depositosPage.numeroPag() + 1 < depositosPage.totalPag()}"
+                           th:href="@{/admin(seccion='depositos', page=${depositosPage.numeroPag() + 1}, size=${depositosPage.tamanoPag()})}">›</a>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">Registrar Donación</div>
+                <div class="panel-card-body">
+                    <form id="donacion-form" autocomplete="off"
+                          th:action="@{/admin/donaciones}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="page" th:value="${depositosPage.numeroPag()}"/>
+                        <input type="hidden" name="size" th:value="${depositosPage.tamanoPag()}"/>
+
+                        <div class="form-field">
+                            <label class="form-label" for="donanteUsername">Nombre de usuario del donante</label>
+                            <input type="text" class="form-input" id="donanteUsername" name="donanteUsername" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="representanteUsername">Nombre de usuario del representante (en caso de donante jurídico)</label>
+                            <input type="text" class="form-input" id="representanteUsername" name="representanteUsername">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="donacionDescripcion">Descripción</label>
+                            <input type="text" class="form-input" id="donacionDescripcion" name="descripcion" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="form-label">Bienes</label>
+                            <div id="bienes-container"></div>
+                            <button type="button" class="btn-secondary btn-sm" id="add-bien" style="margin-top:0.5rem;">Agregar bien</button>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-inline mt-2" style="align-self:flex-end;">Registrar donación</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <template id="bien-row-template">
+            <div class="bien-row" data-bien-row style="border:1px solid var(--border);border-radius:0.5rem;padding:0.75rem;margin-bottom:0.75rem;display:flex;flex-direction:column;gap:0.75rem;">
+                <div class="form-field">
+                    <label class="form-label">Categoría</label>
+                    <select class="form-input" data-categoria required>
+                        <option value="">Elegir categoría</option>
+                        <option th:each="cat : ${categoriasAdmin}" th:value="${cat.id()}" th:attr="data-atributo=${cat.atributo()}" th:text="${cat.descripcion()}"></option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Subcategoría</label>
+                    <select class="form-input" name="bienes[__i__].subCategoriaId" data-subcategoria required disabled>
+                        <option value="">Elegir subcategoría</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Descripción</label>
+                    <input class="form-input" name="bienes[__i__].descripcion" required>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:0.75rem;">
+                    <div class="form-field"><label class="form-label">Cantidad</label><input type="number" class="form-input" name="bienes[__i__].cantidad" step="1" min="1" required></div>
+                    <div class="form-field"><label class="form-label">Peso unitario (kg)</label><input type="number" class="form-input" name="bienes[__i__].pesoKG" step="any" min="0.000001" required></div>
+                    <div class="form-field"><label class="form-label">Volumen unitario (m³)</label><input type="number" class="form-input" name="bienes[__i__].volumenM3" step="any" min="0.000001" required></div>
+                </div>
+                <div data-field-estado hidden>
+                    <div class="form-field"><label class="form-label">Estado de uso</label>
+                        <select class="form-input" name="bienes[__i__].estadoUso">
+                            <option value="">—</option><option value="NUEVO">Nuevo</option><option value="USADO">Usado</option>
+                        </select>
+                    </div>
+                </div>
+                <div data-field-vencimiento hidden>
+                    <div class="form-field"><label class="form-label">Vencimiento</label>
+                        <input type="date" class="form-input" name="bienes[__i__].vencimiento" data-vencimiento required>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label class="form-label">Foto del bien (opcional)</label>
+                    <label class="upload-dropzone" for="foto-__i__" data-dropzone>
+                        <span class="upload-empty">Subir foto (JPG/PNG/WEBP, hasta 10 MB)</span>
+                        <span class="upload-preview">
+                            <span class="upload-preview-wrap">
+                                <img data-upload-preview-img alt="">
+                                <button type="button" class="upload-remove" data-upload-remove>×</button>
+                            </span>
+                        </span>
+                    </label>
+                    <input id="foto-__i__" type="file" name="bienes[__i__].foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                    <p class="form-helper" data-file-error style="display:none"></p>
+                </div>
+                <button type="button" class="action-link danger" data-remove-bien>Quitar bien</button>
+            </div>
+        </template>
+    </section>
+
+    <!-- ── Asignar Donacion ───────────────────────────────── -->
+    <section class="admin-section" id="section-asignar" th:hidden="${activeSection != 'asignar'}">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                Ejecutar algoritmo de asignacion
+                <div class="header-actions">
+                    <form method="get" th:action="@{/admin}" class="inline-form" id="algoritmo-filter-form">
+                        <input type="hidden" name="seccion" value="asignar"/>
+                        <input type="hidden" name="page" value="0"/>
+                        <input type="hidden" name="size" th:value="${asignacionesPage.tamanoPag()}"/>
+                        <select name="algoritmo" id="algoritmo-filter" class="status-select" aria-label="Filtrar por algoritmo">
+                            <option value="TODOS" th:selected="${algoritmoSeleccionado == 'TODOS'}">Ambos (coincidencias)</option>
+                            <option th:each="a : ${algoritmos}" th:value="${a.valor()}" th:text="${a.etiqueta()}"
+                                    th:selected="${algoritmoSeleccionado == a.valor()}"></option>
+                        </select>
+                    </form>
+                    <form method="post" th:action="@{/admin/asignaciones/matchmaking}" class="inline-form">
+                        <input type="hidden" name="page" th:value="${asignacionesPage.numeroPag()}"/>
+                        <input type="hidden" name="size" th:value="${asignacionesPage.tamanoPag()}"/>
+                        <input type="hidden" name="algoritmo" th:value="${algoritmoSeleccionado}"/>
+                        <button class="btn-primary btn-sm" type="submit">Ejecutar algoritmo</button>
+                    </form>
+                </div>
+            </div>
+            <div class="panel-card-body">
+                <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'matchmaking'}">Algoritmo ejecutado correctamente</div>
+                <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'matchmaking'}">No se pudo ejecutar el algoritmo.</div>
+                <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'asignacion'}">Donacion asignada correctamente</div>
+                <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'asignacion'}">No se pudo asignar la donacion.</div>
+
+                <p class="text-body" style="margin:0 0 -0.25rem;">Resultados:</p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Donacion</th>
+                                <th>Categoria</th>
+                                <th>Recomendado</th>
+                                <th>Asignar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="asignacion : ${asignacionesPage.elementos()}">
+                                <td>
+                                    <span th:text="${'#' + asignacion.subDonacionId()}">#1</span>
+                                    <span th:if="${asignacion.donanteNombre() != null}" th:text="${' — ' + asignacion.donanteNombre()}"></span>
+                                </td>
+                                <td>
+                                    <span th:text="${asignacion.categoria()}">Ropa</span>
+                                    <span th:if="${asignacion.cantidad() != null}"
+                                          th:text="${' (' + asignacion.cantidad() + (asignacion.unidad() != null ? ' ' + asignacion.unidad() : '') + ')'}"></span>
+                                </td>
+                                <td>
+                                    <th:block th:if="${asignacion.recomendado() != null}">
+                                        <span class="badge badge-success" th:text="${asignacion.recomendado()}">Hogar</span>
+                                        <span th:if="${asignacion.recomendadoDetalle() != null}"
+                                              th:text="${' — ' + asignacion.recomendadoDetalle()}"></span>
+                                    </th:block>
+
+                                    <th:block th:if="${asignacion.recomendado() == null}">
+                                        <span class="text-body">Sin recomendaciones</span>
+                                        <div class="rankings-por-algoritmo"
+                                             th:if="${algoritmoSeleccionado == 'TODOS' and not #lists.isEmpty(asignacion.rankingsPorAlgoritmo())}">
+                                            <p class="text-body ranking-algoritmo-titulo">Sin coincidencias en ambos algoritmos. Rankings por separado:</p>
+                                            <div th:each="rank : ${asignacion.rankingsPorAlgoritmo()}" class="ranking-algoritmo">
+                                                <p class="text-body" th:text="${rank.algoritmo() + ':'}">Compatibilidad semantica:</p>
+                                                <ul class="alt-list">
+                                                    <li th:each="alt : ${rank.necesidades()}" class="alt-item">
+                                                        <span th:text="${(alt.beneficiario() != null ? alt.beneficiario() : 'Beneficiario') + (alt.detalle() != null ? ' — ' + alt.detalle() : '')}">Beneficiario — detalle</span>
+                                                        <form method="post" th:action="@{/admin/asignaciones/asignar}" class="inline-form">
+                                                            <input type="hidden" name="subDonacionId" th:value="${asignacion.subDonacionId()}"/>
+                                                            <input type="hidden" name="pedidoId" th:value="${alt.pedidoId()}"/>
+                                                            <input type="hidden" name="page" th:value="${asignacionesPage.numeroPag()}"/>
+                                                            <input type="hidden" name="size" th:value="${asignacionesPage.tamanoPag()}"/>
+                                                            <input type="hidden" name="algoritmo" th:value="${algoritmoSeleccionado}"/>
+                                                            <button class="action-link" type="submit" th:disabled="${alt.pedidoId() == null}">Asignar</button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </th:block>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <form method="post" th:action="@{/admin/asignaciones/asignar}" class="inline-form"
+                                              th:if="${asignacion.pedidoId() != null}">
+                                            <input type="hidden" name="subDonacionId" th:value="${asignacion.subDonacionId()}"/>
+                                            <input type="hidden" name="pedidoId" th:value="${asignacion.pedidoId()}"/>
+                                            <input type="hidden" name="page" th:value="${asignacionesPage.numeroPag()}"/>
+                                            <input type="hidden" name="size" th:value="${asignacionesPage.tamanoPag()}"/>
+                                            <input type="hidden" name="algoritmo" th:value="${algoritmoSeleccionado}"/>
+                                            <button class="action-link" type="submit">Asignar</button>
+                                        </form>
+                                        <span class="text-body" th:if="${asignacion.pedidoId() == null}">No asignable</span>
+                                    </div>
+
+                                    <form method="post" th:action="@{/admin/asignaciones/asignar}"
+                                          class="ver-otras-form" th:if="${not #lists.isEmpty(asignacion.alternativas())}">
+                                        <input type="hidden" name="subDonacionId" th:value="${asignacion.subDonacionId()}"/>
+                                        <input type="hidden" name="page" th:value="${asignacionesPage.numeroPag()}"/>
+                                        <input type="hidden" name="size" th:value="${asignacionesPage.tamanoPag()}"/>
+                                        <input type="hidden" name="algoritmo" th:value="${algoritmoSeleccionado}"/>
+                                        <select name="pedidoId" class="form-input ver-otras-select" aria-label="Ver otras entidades">
+                                            <option value="">Ver otras…</option>
+                                            <option th:each="alt : ${asignacion.alternativas()}"
+                                                    th:value="${alt.pedidoId()}"
+                                                    th:disabled="${alt.pedidoId() == null}"
+                                                    th:text="${(alt.beneficiario() != null ? alt.beneficiario() : 'Beneficiario') + (alt.detalle() != null ? ' — ' + alt.detalle() : '')}">Alternativa</option>
+                                        </select>
+                                        <button class="action-link" type="submit">Asignar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(asignacionesPage.elementos())}">
+                                <td colspan="4" class="empty-row">No hay donaciones para asignar</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="pagination" th:if="${asignacionesPage.totalPag() > 1}" aria-label="Paginación de asignaciones">
+                    <a class="page-btn" th:if="${asignacionesPage.numeroPag() > 0}"
+                       th:href="@{/admin(seccion='asignar', page=${asignacionesPage.numeroPag() - 1}, size=${asignacionesPage.tamanoPag()}, algoritmo=${algoritmoSeleccionado})}">‹</a>
+
+                    <th:block th:each="p : ${asignacionesWindow}">
+                        <span class="page-dots" th:if="${p == null}">…</span>
+                        <a class="page-btn" th:if="${p != null}"
+                           th:href="@{/admin(seccion='asignar', page=${p}, size=${asignacionesPage.tamanoPag()}, algoritmo=${algoritmoSeleccionado})}"
+                           th:text="${p + 1}">1</a>
+                    </th:block>
+
+                    <a class="page-btn" th:if="${asignacionesPage.numeroPag() + 1 < asignacionesPage.totalPag()}"
+                       th:href="@{/admin(seccion='asignar', page=${asignacionesPage.numeroPag() + 1}, size=${asignacionesPage.tamanoPag()}, algoritmo=${algoritmoSeleccionado})}">›</a>
+                </nav>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Administrar camiones ───────────────────────────── -->
+    <section class="admin-section" id="section-camiones" th:hidden="${activeSection != 'camiones'}">
+        <div class="panel-card" style="margin-bottom:1.5rem;">
+            <div class="panel-card-header">
+                <span id="camion-form-title">Nuevo camión</span>
+                <button class="btn-secondary btn-sm" id="camion-form-toggle" type="button" style="display:none;">Cancelar edición</button>
+            </div>
+            <div class="panel-card-body">
+                <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'camion'}">Operación realizada correctamente.</div>
+                <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'camion'}">No se pudo completar la operación sobre el camión.</div>
+
+                <form class="donor-create-form" id="camion-form" autocomplete="off"
+                      th:action="@{/admin/camiones}" method="post"
+                      th:attr="data-action-crear=@{/admin/camiones}">
+                    <input type="hidden" name="page" th:value="${camionesPage.numeroPag()}"/>
+                    <input type="hidden" name="size" th:value="${camionesPage.tamanoPag()}"/>
+                    <div class="camion-form-grid">
+                        <div class="form-field">
+                            <label class="form-label" for="camion-usuario">ID de usuario (chofer)</label>
+                            <input type="number" class="form-input" id="camion-usuario" name="usuarioId" min="1" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="camion-patente">Patente</label>
+                            <input type="text" class="form-input" id="camion-patente" name="patente"
+                                   placeholder="Ej. ABC123 o AB123CD" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="camion-volumen">Capacidad de volumen (m³)</label>
+                            <input type="number" class="form-input" id="camion-volumen" name="capacidadDeVolumen"
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="camion-altura">Altura (m)</label>
+                            <input type="number" class="form-input" id="camion-altura" name="altura"
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="camion-carga">Capacidad de carga (kg)</label>
+                            <input type="number" class="form-input" id="camion-carga" name="capacidadDeCarga"
+                                   min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-inline mt-2" style="align-self:flex-end;"><span id="camion-submit-label">Agregar camión</span></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-card-header">Camiones registrados</div>
+            <div class="panel-card-body">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID usuario</th>
+                                <th>Patente</th>
+                                <th>Altura (m)</th>
+                                <th>Cap. volumen (m³)</th>
+                                <th>Cap. carga (kg)</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="camiones-table-body">
+                            <tr th:each="camion : ${camionesPage.elementos()}"
+                                th:attr="data-usuario-id=${camion.usuarioId()},
+                                         data-patente=${camion.patente()},
+                                         data-altura=${camion.altura()},
+                                         data-volumen=${camion.capacidadDeVolumen()},
+                                         data-carga=${camion.capacidadDeCarga()},
+                                         data-action-editar=@{/admin/camiones/{id}/editar(id=${camion.usuarioId()})}">
+                                <td th:text="${camion.usuarioId()}">1</td>
+                                <td th:text="${camion.patente()}">ABC123</td>
+                                <td th:text="${camion.altura()}">2.5</td>
+                                <td th:text="${camion.capacidadDeVolumen()}">10.0</td>
+                                <td th:text="${camion.capacidadDeCarga()}">1000.0</td>
+                                <td>
+                                    <span class="estado-badge"
+                                          th:classappend="${camion.estadoCamion() == 'OCUPADO' ? ' ocupado' : (camion.estadoCamion() == 'FUERA_DE_SERVICIO' ? ' fuera-servicio' : ' disponible')}"
+                                          th:text="${#strings.replace(camion.estadoCamion(), '_', ' ')}">DISPONIBLE</span>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button class="action-link" type="button" data-camion-edit>Editar</button>
+                                        <form method="post" style="display:inline;"
+                                              th:action="@{/admin/camiones/{id}/eliminar(id=${camion.usuarioId()})}"
+                                              data-camion-delete-form th:attr="data-patente=${camion.patente()}">
+                                            <input type="hidden" name="page" th:value="${camionesPage.numeroPag()}"/>
+                                            <input type="hidden" name="size" th:value="${camionesPage.tamanoPag()}"/>
+                                            <button class="action-link danger" type="submit">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(camionesPage.elementos())}">
+                                <td colspan="7" class="empty-row">No hay camiones registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="pagination" th:if="${camionesPage.totalPag() > 1}" aria-label="Paginación de camiones">
+                    <a class="page-btn" th:if="${camionesPage.numeroPag() > 0}"
+                       th:href="@{/admin(seccion='camiones', page=${camionesPage.numeroPag() - 1}, size=${camionesPage.tamanoPag()})}">‹</a>
+                    <th:block th:each="p : ${camionesWindow}">
+                        <span class="page-dots" th:if="${p == null}">…</span>
+                        <a th:if="${p != null}"
+                           class="page-btn"
+                           th:classappend="${p == camionesPage.numeroPag()} ? 'active'"
+                           th:attr="aria-current=${p == camionesPage.numeroPag()} ? 'page'"
+                           th:href="@{/admin(seccion='camiones', page=${p}, size=${camionesPage.tamanoPag()})}"
+                           th:text="${p + 1}">1</a>
+                    </th:block>
+                    <a class="page-btn" th:if="${camionesPage.numeroPag() + 1 < camionesPage.totalPag()}"
+                       th:href="@{/admin(seccion='camiones', page=${camionesPage.numeroPag() + 1}, size=${camionesPage.tamanoPag()})}">›</a>
+                </nav>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Metricas ───────────────────────────────────────── -->
+    <section class="admin-section" id="section-metricas" th:hidden="${activeSection != 'metricas'}">
+        <div class="panel-grid">
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    Ranking de donantes mas activos
+                    <form class="metrics-toolbar" th:action="@{/admin}" method="get">
+                        <input type="hidden" name="seccion" value="metricas"/>
+                        <label class="form-label" for="mes-select" style="font-weight:400;">Seleccionar mes</label>
+                        <select class="form-input" id="mes-select" name="mes">
+                            <option th:each="mes : ${meses}" th:value="${mes.valor()}" th:text="${mes.etiqueta()}"
+                                    th:selected="${mes.valor() == mesSeleccionado}">Octubre 2026</option>
+                        </select>
+                    </form>
+                </div>
+                <div class="panel-card-body">
+                    <p class="text-body" style="margin:0 0 -0.25rem; text-transform:uppercase; font-size:0.75rem; font-weight:600; letter-spacing:0.04em;">Top donantes</p>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Puesto</th>
+                                    <th>Id</th>
+                                    <th>Nombre</th>
+                                    <th>Misiones cumplidas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="donante, pos : ${rankingActual}" th:classappend="${pos.count <= 3} ? 'ranking-top'">
+                                    <td>
+                                        <span class="ranking-puesto"
+                                              th:classappend="${pos.count <= 3} ? ${'puesto-' + pos.count}"
+                                              th:text="${pos.count}">1</span>
+                                    </td>
+                                    <td th:text="${donante.id()}">1</td>
+                                    <td th:text="${donante.nombre()}">John Doe</td>
+                                    <td th:text="${donante.misionesCumplidas()}">12</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(rankingActual)}">
+                                    <td colspan="4" class="empty-row">No hay ranking para el mes seleccionado</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">Historial rankings anteriores</div>
+                <div class="panel-card-body">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Nombre</th>
+                                    <th>Misiones cumplidas</th>
+                                    <th>Mes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="donante : ${rankingHistorial}">
+                                    <td th:text="${donante.id()}">2</td>
+                                    <td th:text="${donante.nombre()}">Pepito</td>
+                                    <td th:text="${donante.misionesCumplidas()}">13</td>
+                                    <td th:text="${donante.mes()}">Abril 2022</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(rankingHistorial)}">
+                                    <td colspan="4" class="empty-row">Todavía no hay rankings anteriores</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Importar CSV ───────────────────────────────────── -->
+    <section class="admin-section import-section" id="section-importar" th:hidden="${activeSection != 'importar'}">
+        <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'preview'}">Archivo leído. Revisá la vista previa antes de importar.</div>
+        <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'import'}"
+             th:text="'Donantes importados correctamente: ' + ${param.creados != null ? param.creados[0] : 0} + ' nuevo(s) y ' + ${param.actualizados != null ? param.actualizados[0] : 0} + ' actualizado(s).'">Donantes importados correctamente.</div>
+        <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'quitar'}">Filas quitadas de la lista.</div>
+        <div class="form-alert success" th:if="${param.exito != null and param.exito[0] == 'descartar'}">Vista previa descartada.</div>
+        <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'importar'}">No se pudo procesar el archivo. Verificá que sea un CSV válido.</div>
+        <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'seleccion'}">Seleccioná al menos una fila.</div>
+        <div class="form-alert error" th:if="${param.error != null and param.error[0] == 'lote'}"
+             th:text="'La importación se cortó por un error. Se llegaron a registrar ' + ${param.creados != null ? param.creados[0] : 0} + ' donante(s) nuevo(s) y ' + ${param.actualizados != null ? param.actualizados[0] : 0} + ' actualizado(s); las filas que faltan siguen en la lista para reintentar.'">La importación se cortó por un error.</div>
+        <div class="panel-card import-upload" th:if="${importPreview == null or #lists.isEmpty(importPreview)}">
+            <form method="post" th:action="@{/admin/importar/preview}" enctype="multipart/form-data" id="importar-form">
+            <div class="panel-card-body">
+                <div class="dropzone" id="dropzone">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15c.7-1.2 1-2.5.8-3.9-.4-3-2.9-5.4-6-5.6h-.3A6.5 6.5 0 1 0 5.6 15"/><polyline points="16 16 12 12 8 16"/><line x1="12" x2="12" y1="12" y2="21"/></svg>
+                    <p class="dropzone-title">Elegir archivo</p>
+                    <p class="dropzone-hint">Arrastrá tu archivo aquí o hacé clic para buscarlo (.csv, hasta 5 MB)</p>
+                    <input type="file" id="csv-input" name="archivo" accept=".csv" hidden>
+                </div>
+                <div class="file-chip" id="file-chip">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span id="file-name"></span>
+                    <button type="button" id="file-remove" aria-label="Quitar archivo" title="Quitar archivo">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="panel-card-footer">
+                <button type="submit" class="btn-primary btn-inline" id="upload-csv">Subir</button>
+            </div>
+            </form>
+        </div>
+
+        <div class="panel-card" id="import-preview"
+             th:if="${importPreview != null and not #lists.isEmpty(importPreview)}">
+            <div class="panel-card-header">
+                Vista previa
+                <span class="preview-count" th:text="${#lists.size(importPreview) + ' fila(s)'}">0 fila(s)</span>
+            </div>
+            <div class="panel-card-body">
+                <form method="post" id="preview-form" th:action="@{/admin/importar/confirmar}">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-check"><input type="checkbox" id="select-all-page" aria-label="Seleccionar página"></th>
+                                    <th>#</th>
+                                    <th>Tipo</th>
+                                    <th>Documento</th>
+                                    <th>Nombre / Razón social</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="fila : ${importPreviewPage.elementos()}">
+                                    <td class="col-check"><input type="checkbox" class="row-select" name="selected" th:value="${fila.indice()}"></td>
+                                    <td th:text="${fila.indice() + 1}">1</td>
+                                    <td th:text="${fila.tipoPersona()}">HUMANA</td>
+                                    <td th:text="${fila.documento()}">12345678</td>
+                                    <td th:text="${fila.nombreRazonSocial()}">Nombre</td>
+                                    <td th:text="${fila.email()}">mail@mail.com</td>
+                                    <td th:text="${fila.telefono()}">+54 11 0000-0000</td>
+                                    <td>
+                                        <span class="estado-badge"
+                                              th:classappend="${fila.estado() == 'EXISTENTE' ? ' existente' : (fila.estado() == 'INVALIDO' ? ' invalido' : ' nuevo')}"
+                                              th:text="${fila.estado()}">NUEVO</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <nav class="pagination" th:if="${importPreviewPage.totalPag() > 1}" aria-label="Paginación de importación">
+                        <a class="page-btn" th:if="${importPreviewPage.numeroPag() > 0}"
+                           th:href="@{/admin(seccion='importar', page=${importPreviewPage.numeroPag() - 1}, size=${importPreviewPage.tamanoPag()})}">‹</a>
+                        <th:block th:each="p : ${importPreviewWindow}">
+                            <span class="page-dots" th:if="${p == null}">…</span>
+                            <a th:if="${p != null}"
+                               class="page-btn"
+                               th:classappend="${p == importPreviewPage.numeroPag()} ? 'active'"
+                               th:attr="aria-current=${p == importPreviewPage.numeroPag()} ? 'page'"
+                               th:href="@{/admin(seccion='importar', page=${p}, size=${importPreviewPage.tamanoPag()})}"
+                               th:text="${p + 1}">1</a>
+                        </th:block>
+                        <a class="page-btn" th:if="${importPreviewPage.numeroPag() + 1 < importPreviewPage.totalPag()}"
+                           th:href="@{/admin(seccion='importar', page=${importPreviewPage.numeroPag() + 1}, size=${importPreviewPage.tamanoPag()})}">›</a>
+                    </nav>
+
+                    <input type="hidden" name="page" th:value="${importPreviewPage.numeroPag()}"/>
+                    <input type="hidden" name="size" th:value="${importPreviewPage.tamanoPag()}"/>
+                    <div class="preview-actions">
+                        <button type="submit" class="btn-primary btn-inline"
+                                th:attr="formaction=@{/admin/importar/confirmar}">Registrar seleccionados</button>
+                        <button type="submit" class="btn-secondary btn-inline"
+                                th:attr="formaction=@{/admin/importar/quitar}">Quitar de la lista</button>
+                        <button type="submit" class="btn-primary btn-inline"
+                                name="todos" value="true" th:attr="formaction=@{/admin/importar/confirmar}">Registrar todos</button>
+                        <button type="submit" class="btn-secondary btn-inline"
+                                name="todos" value="true" th:attr="formaction=@{/admin/importar/quitar}">Quitar todos</button>
+                        <button type="submit" class="btn-secondary btn-inline"
+                                th:attr="formaction=@{/admin/importar/descartar}">Descartar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

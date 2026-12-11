@@ -1,0 +1,103 @@
+@startuml despliegue-2-corregido
+title Diagrama de Despliegue - DonaTrack
+
+'skinparam linetype polyline
+
+node "<<device>>\nPC Cliente" as pc {
+  artifact "Navegador Web / Postman" as browser
+  artifact "Maqueta HTML/CSS/JS\n(frontend/)  [C5]" as maqueta
+}
+
+interface "HTTP" as I_NOTIF
+interface "HTTP" as I_DON
+interface "HTTP" as I_LOG
+interface "HTTP" as I_INC
+interface "HTTP" as I_N8N
+
+node "<<executionEnvironment>>\nEntorno de Servidores (Localhost / Docker)" as env {
+  node "<<server>>\nServidor Servicio\nde Notificaciones" as n_notif {
+    component "notificaciones-service" as notif
+  }
+  node "<<server>>\nServidor Servicio\nde Donaciones" as n_don {
+    component "donaciones-service" as don
+  }
+  node "<<server>>\nServidor Servicio\nde Logistica" as n_log {
+    component "logistica-service" as log
+  }
+  node "<<server>>\nServidor Servicio\nde Incentivos" as n_inc {
+    component "incentivos-service" as inc
+  }
+  node "Nodo de\nAutomatizacion" as n_n8n {
+    component "n8n (webhooks low-code)" as n8n
+  }
+
+  node "Broker de Mensajeria" as n_broker {
+    queue "RabbitMQ" as rabbit
+  }
+
+  node "<<server>>\nServidor de Base de Datos MySQL  [C7]" as n_mysql {
+    database "notificaciones" as db_notif
+    database "donaciones" as db_don
+    database "incentivos" as db_inc
+  }
+
+  node "<<server>>\nServidor de Base de Datos MongoDB  [C1]" as n_mongo {
+    database "logistica\n(documental)" as db_log
+  }
+}
+
+node "<<external>>\nInternet" as internet {
+  node "Proveedor de correo  [C4]" as n_smtp {
+    component "Servidor SMTP (Gmail)" as smtp
+  }
+  node "Proveedor de mensajeria  [C4]" as n_twilio {
+    component "Twilio (SMS / WhatsApp)" as twilio
+  }
+  node "API Route Generator\n(Catedra DDS)" as n_route {
+    component "API Route Generator" as route
+  }
+}
+
+interface "HTTP" as I_CALLBACK
+interface "HTTP" as I_ROUTE
+interface "SMTP" as I_SMTP
+interface "HTTP" as I_TWILIO
+
+browser -down-( I_DON : HTTP / JSON
+browser -down-( I_INC : HTTP / JSON
+browser -down-( I_NOTIF : HTTP / JSON
+browser -down-( I_LOG : HTTP / JSON
+browser .right. maqueta
+
+
+I_DON -down- don
+I_INC -down- inc
+I_N8N -down- n8n
+I_NOTIF -down- notif
+I_LOG -down- log
+log -down- I_CALLBACK
+I_ROUTE -down- route
+I_SMTP -down- smtp
+I_TWILIO -down- twilio
+
+
+don -up-( I_NOTIF
+don -up-( I_INC
+inc -up-( I_NOTIF
+inc -up-( I_N8N
+log -up-( I_DON
+log -down-( I_ROUTE
+route -up-( I_CALLBACK
+notif -down-( I_SMTP
+notif -down-( I_TWILIO
+
+log -down-> rabbit
+rabbit -up-> notif
+rabbit -up-> inc
+
+notif -down-> db_notif
+don -down-> db_don
+inc -down-> db_inc
+log -down-> db_log
+
+@enduml

@@ -1,0 +1,98 @@
+/* dashboard de seguimiento de camiones (panel de administrador) */
+
+.seguimiento {
+	display: grid;
+	gap: 1.5rem;
+}
+
+#seguimiento-map {
+	width: 100%;
+	height: 480px;
+	min-height: 320px;
+	z-index: 1;
+	background: #f1f5f9;
+}
+
+.seguimiento-estado {
+	color: var(--muted-foreground, #64748b);
+	font-size: 0.85rem;
+	font-weight: 400;
+}
+
+.seguimiento-estado.con-error {
+	color: #b91c1c;
+}
+
+.seguimiento-leyenda {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin: 0;
+	padding: 12px 1.5rem;
+	list-style: none;
+	color: var(--muted-foreground, #64748b);
+	font-size: 0.85rem;
+}
+
+.seguimiento-leyenda li {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.punto {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 20%);
+}
+
+.punto-pendiente   { background: #ef6c00; }
+.punto-entregada   { background: #2e7d32; }
+.punto-no-recibida { background: #c62828; }
+
+.linea {
+	display: inline-block;
+	width: 22px;
+	border-top: 3px dashed var(--primary, #4E7A25);
+}
+
+.seguimiento-patente {
+	padding: 0;
+	border: none;
+	background: none;
+	color: var(--primary, #4E7A25);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.seguimiento-patente:focus-visible {
+	outline: 2px solid var(--ring, #4E7A25);
+	outline-offset: 2px;
+}
+
+.seguimiento [data-col="avance"] progress {
+	width: 110px;
+	vertical-align: middle;
+	accent-color: var(--primary, #4E7A25);
+}
+
+.seguimiento-avance {
+	display: block;
+	color: var(--muted-foreground, #64748b);
+	font-size: 0.8rem;
+}
+
+.seguimiento-ayuda {
+	margin: 0;
+	color: var(--muted-foreground, #64748b);
+	font-size: 0.9rem;
+}
+
+.seguimiento-popup p {
+	margin: 4px 0;
+}

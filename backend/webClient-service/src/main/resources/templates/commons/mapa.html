@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Parámetros:
+      camiones      lista con id(), patente(), latitud(), longitud(), velocidad(), timeStamp(), pedidos()
+      casas         lista de entidades beneficiarias con razon(), direccion(), latitud(), longitud() y pedidos()
+      urlPosiciones endpoint que devuelve [{id, latitud, longitud, velocidad, timestamp}];
+                    en null es el mapa publico: las casas muestran lo que ya recibieron, con sus fotos
+-->
+<div th:fragment="mapa(camiones, casas, urlPosiciones)"
+     data-mapa-camiones
+     th:with="publico=${urlPosiciones == null}"
+     th:attr="data-url=${urlPosiciones}">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" th:href="@{/css/fotos-entrega.css}">
+
+    <section class="card-panel map-card">
+        <div id="map"
+             role="application"
+             th:attr="aria-label=${publico} ? 'Mapa con las entidades que recibieron donaciones' : 'Mapa con la ubicación de los camiones y las entidades beneficiarias'">
+        </div>
+
+        <div class="map-legend">
+            <th:block th:unless="${publico}">
+                <span aria-hidden="true">🚚</span>
+                <span>Camiones con entregas asociadas</span>
+            </th:block>
+            <span aria-hidden="true">🏠</span>
+            <span th:text="${publico} ? 'Entidades que recibieron donaciones (hacé clic para ver el detalle)' : 'Entidad beneficiaria'">Entidades</span>
+        </div>
+
+        <!-- el seguimiento tambien se ve en texto, para no depender solo del mapa -->
+        <ul class="truck-list" th:if="${camiones != null and !camiones.isEmpty()}" aria-label="Camiones en camino">
+            <li th:each="c : ${camiones}" data-camion-item th:attr="data-id=${c.id()}">
+                <strong th:text="'Camión ' + ${c.patente() ?: 'sin patente'}">Camión AB123CD</strong>
+                <span class="truck-speed"
+                      th:text="${c.velocidad() != null} ? ${#numbers.formatDecimal(c.velocidad(), 1, 0)} + ' km/h' : 'Velocidad sin datos'">40 km/h</span>
+                <span class="truck-updated"
+                      th:text="'Última actualización: ' + ${c.timeStamp() != null ? #temporals.format(c.timeStamp(), 'd MMM, HH:mm') : 'todavía no informó su posición'}">
+                    Última actualización
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Entidades beneficiarias -->
+    <div hidden>
+        <th:block th:each="casa : ${casas}">
+            <div data-casa
+                 th:if="${casa != null and casa.latitud() != null and casa.longitud() != null}"
+                 th:attr="data-lat=${casa.latitud()},
+                          data-lon=${casa.longitud()}">
+
+                <div class="truck-popup casa-popup">
+                    <h3 th:text="${casa.razon() ?: 'Entidad sin nombre'}">Entidad</h3>
+                    <p class="casa-direccion" th:if="${casa.direccion() != null}" th:text="${casa.direccion()}">Av. Siempreviva 742</p>
+
+                    <th:block th:if="${casa.pedidos() != null and !casa.pedidos().isEmpty()}">
+                        <p th:text="(${publico} ? 'Donaciones recibidas: ' : 'Pedidos: ') + ${casa.pedidos().size()}">Pedidos</p>
+                        <ul class="popup-list">
+                            <li th:each="p : ${casa.pedidos()}">
+                                <span th:text="'#' + ${p.id()} + ' — ' + ${p.nombre() ?: 'Sin categoría'} + ' (' + ${p.cantidad()} + (${p.unidad() != null} ? ' ' + ${p.unidad()} : '') + ')'">#1 — Arroz (20 KG)</span>
+                                <small th:if="${p.fecha() != null}" th:text="${#temporals.format(p.fecha(), 'd MMM yyyy')}">2 Mar 2026</small>
+                                <button type="button" class="fotos-btn" th:if="${publico}"
+                                        th:attr="data-fotos-url=@{/galeria/imagen/{id}/fotos(id=${p.id()})},
+                                                 data-fotos-titulo=${'Entrega #' + p.id() + ' a ' + (casa.razon() ?: 'la entidad')}">
+                                    Ver fotos
+                                </button>
+                            </li>
+                        </ul>
+                    </th:block>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+
+    <div hidden>
+        <div th:each="c : ${camiones}"
+             data-camion
+             th:with="cantidad=${c.pedidos() != null ? c.pedidos().size() : 0}"
+             th:attr="data-id=${c.id()},
+                      data-lat=${c.latitud()},
+                      data-lon=${c.longitud()},
+                      data-patente=${c.patente()}">
+
+            <div class="truck-popup">
+                <h3>Camión <span th:text="${c.patente() ?: 'Sin patente'}"></span></h3>
+
+                <p class="truck-speed"
+                   th:text="${c.velocidad() != null} ? 'Velocidad: ' + ${#numbers.formatDecimal(c.velocidad(), 1, 0)} + ' km/h' : 'Velocidad: sin datos'">
+                    Velocidad
+                </p>
+                <p class="truck-updated"
+                   th:text="'Última actualización: ' + ${c.timeStamp() != null ? #temporals.format(c.timeStamp(), 'd MMM, HH:mm') : 'sin datos'}">
+                    Última actualización
+                </p>
+                <p th:text="'Pedidos: ' + ${cantidad}">Pedidos</p>
+
+                <ul class="popup-list" th:if="${cantidad > 0}">
+                    <li th:each="p : ${c.pedidos()}"
+                        th:text="'Pedido #' + ${p.id()} + ' — ' + ${p.nombre() ?: 'Sin categoría'} + ' (' + ${p.cantidad()} + (${p.unidad() != null} ? ' ' + ${p.unidad()} : '') + ')'">
+                    </li>
+                </ul>
+
+                <p th:if="${cantidad == 0}">No hay pedidos asociados.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script th:src="@{/js/fotos-entrega.js}"></script>
+    <script th:src="@{/js/mapa.js}"></script>
+</div>
+
+</body>
+</html>

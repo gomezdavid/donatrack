@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<!-- medios de contacto del perfil, lo usan el donante y la entidad. base es la ruta
+     de su seccion (/donante/perfil/contactos o /beneficiario/perfil/contactos) -->
+<div class="card-panel" th:fragment="contactos(destinatario, mediosDisponibles, base)"
+     style="max-width: 800px; gap: 1rem;"
+     th:with="etiquetas=${ {'EMAIL':'Mail', 'WHATSAPP':'WhatsApp', 'SMS':'SMS'} }">
+    <div>
+        <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--foreground);">Medios de contacto</h2>
+        <p class="form-helper" style="margin-top: 0.25rem;">
+            Te avisamos por el medio predeterminado cuando asignan o entregan una donación.
+            El mail es obligatorio: lo podés cambiar, pero no borrar.
+        </p>
+    </div>
+
+    <p th:if="${destinatario == null}" style="color: var(--muted-foreground, #6b7280);">
+        No se pudieron cargar tus medios de contacto en este momento. Probá de nuevo en un rato.
+    </p>
+
+    <th:block th:if="${destinatario != null}">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div th:each="contacto : ${destinatario.contactos()}"
+                 th:with="medio=${contacto.medioNotificacion().name()},
+                          esPredeterminado=${destinatario.contactoPredeterminado() != null and destinatario.contactoPredeterminado().medioNotificacion() == contacto.medioNotificacion()}"
+                 style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem;">
+
+                <span class="status-tag tag-en-linea" th:text="${etiquetas[medio]}">Mail</span>
+
+                <form method="post" th:action="@{${base + '/editar'}}"
+                      style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 220px;">
+                    <input type="hidden" name="medio" th:value="${medio}">
+                    <label class="sr-only" th:for="${'contacto-' + medio}" th:text="${etiquetas[medio]}">Mail</label>
+                    <input th:id="${'contacto-' + medio}" name="identificador" class="form-input" required
+                           th:type="${medio == 'EMAIL'} ? 'email' : 'tel'"
+                           th:value="${contacto.identificador()}" style="flex: 1;">
+                    <button type="submit" class="btn-primary btn-sm">Guardar</button>
+                </form>
+
+                <span class="status-tag tag-en-linea" th:if="${esPredeterminado}">Predeterminado</span>
+                <form method="post" th:action="@{${base + '/predeterminado'}}" th:unless="${esPredeterminado}">
+                    <input type="hidden" name="medio" th:value="${medio}">
+                    <button type="submit" class="btn-ghost btn-sm">Usar como predeterminado</button>
+                </form>
+
+                <form method="post" th:action="@{${base + '/eliminar'}}"
+                      th:if="${medio != 'EMAIL' and #lists.size(destinatario.contactos()) > 1}">
+                    <input type="hidden" name="medio" th:value="${medio}">
+                    <button type="submit" class="btn-ghost btn-sm">Eliminar</button>
+                </form>
+            </div>
+
+            <p th:if="${#lists.isEmpty(destinatario.contactos())}" style="color: var(--muted-foreground, #6b7280);">
+                Todavía no cargaste medios de contacto. Empezá por tu mail.
+            </p>
+        </div>
+
+        <form method="post" th:action="@{${base}}" th:unless="${#lists.isEmpty(mediosDisponibles)}"
+              style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+            <div class="form-field">
+                <label class="form-label" for="medio-nuevo">Medio</label>
+                <select id="medio-nuevo" name="medio" class="form-input" data-contacto-medio>
+                    <option th:each="m : ${mediosDisponibles}" th:value="${m.name()}" th:text="${etiquetas[m.name()]}">Mail</option>
+                </select>
+            </div>
+            <div class="form-field" style="flex: 1; min-width: 220px;">
+                <label class="form-label" for="identificador-nuevo">Dato</label>
+                <input type="text" id="identificador-nuevo" name="identificador" class="form-input" required
+                       data-contacto-valor placeholder="nombre@correo.com">
+                <p class="form-helper" data-contacto-ayuda>Mail: nombre@correo.com. Teléfono con código de país y área: +54 9 11 5555-6666</p>
+            </div>
+            <button type="submit" class="btn-primary">Agregar contacto</button>
+        </form>
+    </th:block>
+</div>
+</html>

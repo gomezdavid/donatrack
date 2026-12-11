@@ -1,0 +1,254 @@
+# API GraphQL del servicio de donaciones (entrega 6). Solo lectura: las altas y cambios de
+# estado siguen por REST. Todos los campos de los filtros son opcionales y se combinan con AND.
+# Los campos que traen otra entidad (subCategoria, bienes, donacion, necesidad, pedidos...) se
+# cargan en lote y solo si se piden. Ver documentacion/graphql.md
+
+"fecha ISO, por ejemplo 2026-12-09"
+scalar Fecha
+"fecha y hora ISO, por ejemplo 2026-12-09T10:30:00"
+scalar FechaHora
+
+type Query {
+    "subdonaciones (lo que se mueve por logistica). El donante ve las suyas y la entidad las que tiene asignadas"
+    subdonaciones(filtro: SubDonacionGraphQLFilter, pagina: Int = 0, tamano: Int = 10): SubDonacionPage!
+    subdonacion(id: ID!): SubDonacion
+
+    "donaciones con sus subdonaciones. Admin ve todas, el donante las suyas (como donante o representante)"
+    donaciones(filtro: DonacionGraphQLFilter, pagina: Int = 0, tamano: Int = 10): DonacionPage!
+    donacion(id: ID!): Donacion
+
+    "necesidades con sus pedidos. La entidad beneficiaria solo ve las propias"
+    necesidades(filtro: NecesidadGraphQLFilter, pagina: Int = 0, tamano: Int = 10): NecesidadPage!
+    necesidad(id: ID!): Necesidad
+}
+
+# ── filtros ─────────────────────────────────────────────────────
+
+input SubDonacionGraphQLFilter {
+    ids: [ID!]
+    donacionId: ID
+    donanteId: ID
+    beneficiarioId: ID
+    necesidadId: ID
+    categoriaId: ID
+    subCategoriaId: ID
+    estado: EstadoDonacion
+    "cualquiera de estos estados"
+    estados: [EstadoDonacion!]
+    "fecha de alta desde (inclusive)"
+    fechaDesde: Fecha
+    "fecha de alta hasta (inclusive)"
+    fechaHasta: Fecha
+    "busca en el nombre o razon social del donante, la subcategoria y la descripcion de la donacion"
+    texto: String
+}
+
+input DonacionGraphQLFilter {
+    ids: [ID!]
+    "donante o representante"
+    donanteId: ID
+    fechaDesde: Fecha
+    fechaHasta: Fecha
+    "donaciones con al menos una subdonacion en este estado"
+    estadoSubDonacion: EstadoDonacion
+    "busca en la descripcion y en el nombre del donante"
+    texto: String
+}
+
+input NecesidadGraphQLFilter {
+    ids: [ID!]
+    beneficiarioId: ID
+    estado: EstadoNecesidad
+    "necesidades con algun pedido de esta subcategoria"
+    subCategoriaId: ID
+    recurrente: Boolean
+    "fecha de alta desde (inclusive)"
+    fechaDesde: Fecha
+    "fecha de alta hasta (inclusive)"
+    fechaHasta: Fecha
+    "busca en la descripcion"
+    texto: String
+}
+
+# ── paginas ─────────────────────────────────────────────────────
+# totalPag y totalElementos hacen un count aparte: si no se piden, no se calcula
+
+type SubDonacionPage {
+    elementos: [SubDonacion!]!
+    numeroPag: Int!
+    tamanoPag: Int!
+    totalPag: Int!
+    totalElementos: Int!
+}
+
+type DonacionPage {
+    elementos: [Donacion!]!
+    numeroPag: Int!
+    tamanoPag: Int!
+    totalPag: Int!
+    totalElementos: Int!
+}
+
+type NecesidadPage {
+    elementos: [Necesidad!]!
+    numeroPag: Int!
+    tamanoPag: Int!
+    totalPag: Int!
+    totalElementos: Int!
+}
+
+# ── tipos ───────────────────────────────────────────────────────
+
+type SubDonacion {
+    id: ID!
+    estado: EstadoDonacion
+    fechaAlta: FechaHora
+    cantidad: Float
+    pesoKG: Float
+    volumenM3: Float
+    donacionId: ID
+    necesidadId: ID
+    donanteId: ID
+    beneficiarioId: ID
+    # en lote
+    subCategoria: SubCategoria
+    donante: Donante
+    donanteNombre: String
+    beneficiarioNombre: String
+    "vencimiento mas proximo entre sus bienes"
+    vencimiento: Fecha
+    donacion: Donacion
+    necesidad: Necesidad
+    bienes: [Bien!]!
+    "historial de estados"
+    estados: [EstadoSubDonacion!]!
+}
+
+type Donacion {
+    id: ID!
+    fecha: Fecha
+    descripcion: String
+    donanteId: ID
+    representanteId: ID
+    fechaAlta: FechaHora
+    # en lote
+    donante: Donante
+    representante: Donante
+    subDonaciones: [SubDonacion!]!
+}
+
+type Necesidad {
+    id: ID!
+    descripcion: String
+    estado: EstadoNecesidad
+    fechaInicio: Fecha
+    fechaFinalizacion: Fecha
+    recurrente: Boolean
+    beneficiarioId: ID
+    fechaAlta: FechaHora
+    # en lote
+    beneficiario: Beneficiario
+    pedidos: [Pedido!]!
+}
+
+type Pedido {
+    id: ID!
+    necesidadId: ID
+    cantidadObjetivo: Float
+    cantidadActual: Float
+    cumplido: Boolean
+    # en lote
+    subCategoria: SubCategoria
+    "subdonaciones asignadas al pedido (el donante solo ve las suyas)"
+    subDonaciones: [SubDonacion!]!
+}
+
+type SubCategoria {
+    id: ID!
+    descripcion: String
+    unidad: Unidad
+    categoriaId: ID
+    categoria: Categoria
+}
+
+type Categoria {
+    id: ID!
+    descripcion: String
+}
+
+type Donante {
+    id: ID!
+    tipo: TipoDonante
+    "nombre y apellido, o razon social si es una organizacion"
+    nombre: String
+}
+
+type Beneficiario {
+    id: ID!
+    razonSocial: String
+    tipoEntidad: TipoEntidad
+    direccion: String
+}
+
+type Bien {
+    id: ID!
+    descripcion: String
+    mediaId: String
+    cantidad: Float
+    pesoKG: Float
+    volumenM3: Float
+    estadoUso: EstadoUso
+    vencimiento: Fecha
+}
+
+type EstadoSubDonacion {
+    id: ID!
+    usuarioId: ID
+    estado: EstadoDonacion
+    estadoAnterior: EstadoDonacion
+    razon: String
+    mediaId: String
+    fecha: FechaHora
+}
+
+# ── enums ───────────────────────────────────────────────────────
+
+enum EstadoDonacion {
+    Deposito
+    Asignado
+    ListoEntrega
+    EnTraslado
+    Entregado
+    EntregaFallida
+    Vencido
+}
+
+enum EstadoNecesidad {
+    completada
+    enProceso
+    finalizada
+}
+
+enum EstadoUso {
+    NUEVO
+    USADO
+}
+
+enum Unidad {
+    UNIDADES
+    ML
+    LT
+    KG
+    GR
+}
+
+enum TipoDonante {
+    HUMANO
+    JURIDICO
+}
+
+enum TipoEntidad {
+    ESCUELA
+    COMEDOR
+    TUTORIA
+}

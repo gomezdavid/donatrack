@@ -1,0 +1,504 @@
+/* ── Registrar necesidad: layout de 3 columnas ─────────── */
+.need-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+
+}
+
+@media (min-width: 1000px) {
+    .need-layout {
+        grid-template-columns: 1fr 1.1fr 1fr;
+    }
+}
+
+.need-col {
+    gap: 1.125rem;
+
+}
+
+.need-col-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+}
+
+.need-submit {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+/* ── Botones (estas clases solo existían en admin.css) ───── */
+
+/* ── Lista de pedidos ────────────────────────────────────── */
+.pedidos-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.4rem;
+    border-radius: 9999px;
+    background: var(--secondary);
+    color: var(--primary);
+    font-size: 0.75rem;
+}
+
+.pedidos-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.pedido-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+}
+
+.pedido-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+}
+
+.pedido-text strong {
+    font-size: 0.875rem;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+}
+
+.btn-ghost {
+    background: transparent;
+    border: 1px solid #d0d5dd;   /* swap for your border color variable */
+    color: inherit;
+    padding: .65rem 1rem;
+    border-radius: .5rem;
+    margin-top: .5rem;
+    cursor: pointer;
+}
+.btn-ghost:hover { background: rgba(0, 0, 0, .04); }
+
+.need-col-pedidos { display: flex; flex-direction: column; }
+.need-col-pedidos .pedidos-list { flex: 1; max-height: 24rem; overflow-y: auto; }
+.need-col-pedidos .need-submit { margin-top: 1rem; display: flex; justify-content: flex-end; }
+
+
+
+/*MIS NECESIDADES*/
+
+/* ── Mis necesidades: filtros, listado y detalle ───────────
+   Se carga junto con necesidad.css (picker-*, btn-*, form-*). */
+
+/* ── Panel de filtros ────────────────────────────────────── */
+.needs-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    margin-bottom: 1.5rem;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (min-width: 700px) {
+    .filters-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1100px) {
+    .filters-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.filters-wide {
+    grid-column: 1 / -1;
+}
+
+.filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.filters-actions .btn-ghost {
+    margin-top: 0;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Botón que se ve como un campo ("Elegir categoría…") */
+
+
+/* Selector abierto */
+
+
+/* ── Listado ─────────────────────────────────────────────── */
+.needs-empty {
+    margin: 1rem 0;
+}
+
+.need-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.need-link:hover {
+    text-decoration: underline;
+}
+
+.need-more {
+    align-self: center;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--primary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.need-more:hover {
+    text-decoration: underline;
+}
+
+/* paginador con links (<a>) en vez de botones */
+.list-pager {
+    margin-top: 1.25rem;
+}
+
+.pedido-delete:hover {
+    color: #c43a26;
+    border-color: rgba(196, 58, 38, 0.35);
+    background: rgba(196, 58, 38, 0.08);
+}
+
+
+/* Colores por estado. data-status = nombre del enum en minúsculas y sin "_"
+   (EN_PROCESO / enProceso -> "enproceso"). Ajustá a tu paleta o a los valores reales del enum. */
+.status-tag[data-status="enproceso"] {
+    color: #8a5a00;
+    background: rgba(230, 160, 0, 0.14);
+}
+
+.status-tag[data-status="completada"] {
+    color: #1f7a3d;
+    background: rgba(31, 122, 61, 0.12);
+}
+
+.status-tag[data-status="finalizada"] {
+    color: var(--muted-foreground);
+    background: var(--muted);
+}
+
+/* ── Detalle ─────────────────────────────────────────────── */
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-meta {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+}
+
+.detail-meta dt {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-foreground);
+}
+
+.detail-meta dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--foreground);
+}
+
+.pedido-detalle {
+    align-items: flex-start;
+}
+
+.pedido-detalle .pedido-text {
+    flex: 1;
+}
+
+.progress {
+    height: 0.5rem;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    background: var(--muted);
+    border-radius: 9999px;
+}
+
+.progress-bar {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+    border-radius: 9999px;
+}
+
+.progress-pct {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.need-actions,
+.detail-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-shrink: 0;
+}
+.detail-actions { flex-wrap: wrap; margin-top: 1rem; }
+
+.need-copy,
+.need-more {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .9rem;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s, color .15s, filter .15s, transform .15s;
+}
+
+.need-copy {
+    background: transparent;
+    color: var(--primary, #4f46e5);
+    border: 1px solid currentColor;
+}
+.need-copy:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.need-copy.is-copied { color: #15803d; }
+
+.need-more {
+    background: var(--primary, #4f46e5);
+    color: #fff;
+    border: 1px solid transparent;
+}
+.need-more:hover { filter: brightness(1.1); transform: translateX(2px); }
+
+.need-copy:focus-visible,
+.need-more:focus-visible {
+    outline: 2px solid var(--primary, #4f46e5);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .need-actions { width: 100%; justify-content: flex-end; }
+}
+
+
+
+/* Botón de copiar más chico, dentro de las tarjetas de donación */
+.gallery-caption .copy-button-sm {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+.gallery-caption .copy-button-sm svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Acciones: una al lado de la otra, compactas */
+.donation-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .5rem;
+}
+.donation-actions form {
+    margin: 0;
+}
+
+.donation-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .5rem;
+}
+.donation-actions form {
+    margin: 0;
+    display: flex;
+}
+
+.donation-actions .btn-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 1.9rem;
+    min-height: 0;
+    margin: 0;                 /* anula el margin-top de .btn-ghost */
+    padding: 0 .65rem;
+    font-size: .75rem;
+    line-height: 1;
+    border-radius: 6px;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    width: auto;
+}
+
+/* Cada variante conserva su borde */
+.donation-actions .btn-ghost.btn-sm {
+    border: 1px solid #d0d5dd;   /* o tu variable --border */
+}
+.donation-actions .btn-primary.btn-sm {
+    border: 1px solid transparent;
+}
+
+
+
+.confirm-card { max-width: 520px; margin: 0 auto; }
+
+/* ── Dropzone ── */
+.upload-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.upload-dropzone .upload-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem;
+    width: 100%;
+    text-align: center;
+}
+.upload-dropzone .upload-dropzone-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.upload-dropzone .upload-preview { display: none; width: 100%; text-align: center; }
+.upload-dropzone.has-file .upload-empty { display: none; }
+.upload-dropzone.has-file .upload-preview { display: block; }
+
+.upload-dropzone .upload-preview-wrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+}
+.upload-dropzone .upload-preview-wrap img {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.upload-dropzone button.upload-remove {
+    all: unset;
+    box-sizing: border-box;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .65);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .15s;
+}
+.upload-dropzone button.upload-remove:hover { background: rgba(0, 0, 0, .85); }
+.upload-dropzone button.upload-remove:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+
+
+/* ── Categoria / Pedido / Cantidad en fila ─────────────── */
+.need-form-card {
+    container-type: inline-size;   /* el layout responde al ancho de la tarjeta, no al de la ventana */
+}
+
+.need-row {
+    display: grid;
+    grid-template-columns: 1fr;    /* mobile: una columna */
+    gap: 1rem;
+    align-items: start;            /* los pickers crecen (resultados, paginador) sin estirar a Cantidad */
+}
+
+.need-row > * {
+    min-width: 0;                  /* evita que un picker desborde su columna */
+}
+
+@container (min-width: 36rem) {
+    .need-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* En columnas angostas, "buscar" va debajo del input en vez de al lado */
+@container (min-width: 36rem) {
+    .need-row .picker-search {
+        flex-direction: column;
+    }
+
+    .need-row .picker-search .btn-secondary {
+        width: 100%;
+    }
+}

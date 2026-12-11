@@ -1,0 +1,46 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: discovery-service
+  threads:
+    virtual:
+      enabled: true
+
+eureka:
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
+  client:
+    # es el registry, no se registra en si mismo ni pide la lista a nadie
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    # somos pocas instancias: con la autopreservacion un servicio caido seguiria figurando como vivo
+    enable-self-preservation: ${EUREKA_SELF_PRESERVATION:false}
+    eviction-interval-timer-in-ms: 10000
+    # que un servicio recien levantado se vea rapido en el gateway (el default es 30s)
+    response-cache-update-interval-ms: 5000
+
+# sin tracing a proposito: aca solo llegan los heartbeats de los servicios y llenarian tempo de ruido
+management:
+  # mismo tag que el resto de los servicios: grafana salta de una traza a las metricas por este nombre
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 25ms,50ms,100ms,250ms,500ms,1s,2s,5s,10s
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true

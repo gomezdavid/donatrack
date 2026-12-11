@@ -1,0 +1,362 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Logistica Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Camiones",
+      "item": [
+        {
+          "name": "Create Camion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuarioId\": 1,\n    \"patente\": \"ABC123\",\n    \"altura\": 2.5,\n    \"capacidadDeVolumen\": 15.0,\n    \"capacidadDeCarga\": 1000.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/camiones",
+              "host": ["{{logistica}}"],
+              "path": ["camiones"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find All Camiones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/camiones?pagina=1&tamano=10",
+              "host": ["{{logistica}}"],
+              "path": ["camiones"],
+              "query": [
+                { "key": "pagina", "value": "1" },
+                { "key": "tamano", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Camion By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/camiones/1",
+              "host": ["{{logistica}}"],
+              "path": ["camiones", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Camion",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"usuarioId\": 1,\n    \"patente\": \"XYZ789\",\n    \"altura\": 3.0,\n    \"capacidadDeVolumen\": 20.0,\n    \"capacidadDeCarga\": 1500.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/camiones/1",
+              "host": ["{{logistica}}"],
+              "path": ["camiones", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Camion",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/camiones/1",
+              "host": ["{{logistica}}"],
+              "path": ["camiones", "1"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Entregas",
+      "item": [
+        {
+          "name": "Create Entrega",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"donanteId\": 1,\n    \"beneficiarioId\": 2,\n    \"direccion\": \"Av. Corrientes 1234\",\n    \"latitud\": -34.6037,\n    \"longitud\": -58.3816,\n    \"pesoKg\": 5.0,\n    \"volumenM3\": 0.5,\n    \"cantidad\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/entregas",
+              "host": ["{{logistica}}"],
+              "path": ["entregas"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find All Entregas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/entregas?pagina=1&tamano=10",
+              "host": ["{{logistica}}"],
+              "path": ["entregas"],
+              "query": [
+                { "key": "pagina", "value": "1" },
+                { "key": "tamano", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Entrega By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/entregas/1",
+              "host": ["{{logistica}}"],
+              "path": ["entregas", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Estado Entrega",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"estado\": \"ENTREGADA\",\n    \"razon\": \"Entrega realizada con exito\",\n    \"imagen\": \"https://example.com/foto.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/entregas/1/estado",
+              "host": ["{{logistica}}"],
+              "path": ["entregas", "1", "estado"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Rutas",
+      "item": [
+        {
+          "name": "Find All Rutas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/rutas?pagina=1&tamano=10",
+              "host": ["{{logistica}}"],
+              "path": ["rutas"],
+              "query": [
+                { "key": "pagina", "value": "1" },
+                { "key": "tamano", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Ruta By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/rutas/1",
+              "host": ["{{logistica}}"],
+              "path": ["rutas", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar Ruta",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/rutas/1/iniciar",
+              "host": ["{{logistica}}"],
+              "path": ["rutas", "1", "iniciar"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Planificacion",
+      "item": [
+        {
+          "name": "Solicitar Planificacion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/planificacion/solicitar",
+              "host": ["{{logistica}}"],
+              "path": ["planificacion", "solicitar"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Planificacion By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/planificacion/1",
+              "host": ["{{logistica}}"],
+              "path": ["planificacion", "1"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ubicacion",
+      "item": [
+        {
+          "name": "Reportar Ubicacion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"camionId\": \"1\",\n    \"latitud\": -34.6037,\n    \"longitud\": -58.3816,\n    \"velocidad\": 60.0,\n    \"timestamp\": \"2026-09-05T16:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/logistica-service/ubicacion",
+              "host": ["{{logistica}}"],
+              "path": ["logistica-service", "ubicacion"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find Ubicacion By Camion Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logistica}}/logistica-service/ubicacion/1",
+              "host": ["{{logistica}}"],
+              "path": ["logistica-service", "ubicacion", "1"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Webhook",
+      "item": [
+        {
+          "name": "Recibir Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Signature",
+                "value": "sha256=",
+                "description": "HMAC-SHA256 signature of the request body"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"event_id\": \"evt-001\",\n    \"event_type\": \"route.planned\",\n    \"request_id\": \"req-001\",\n    \"timestamp\": \"2026-09-05T16:00:00Z\",\n    \"data\": {\n        \"routes\": [\n            {\n                \"truckId\": \"1\",\n                \"assignedRouteId\": \"route-001\",\n                \"estimatedStartTime\": \"2026-09-05T08:00:00Z\",\n                \"estimatedEndTime\": \"2026-09-05T12:00:00Z\",\n                \"totalDistanceKm\": 45.5,\n                \"totalDurationMins\": 240,\n                \"stops\": [\n                    {\n                        \"stopNumber\": 1,\n                        \"deliveryCode\": \"DEL-001\",\n                        \"estimatedArrivalTime\": \"2026-09-05T08:30:00Z\"\n                    },\n                    {\n                        \"stopNumber\": 2,\n                        \"deliveryCode\": \"DEL-002\",\n                        \"estimatedArrivalTime\": \"2026-09-05T09:15:00Z\"\n                    }\n                ]\n            }\n        ],\n        \"unassignedDeliveries\": []\n    },\n    \"error\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{logistica}}/api/webhook",
+              "host": ["{{logistica}}"],
+              "path": ["api", "webhook"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "logistica",
+      "value": "http://localhost:8083"
+    }
+  ]
+}

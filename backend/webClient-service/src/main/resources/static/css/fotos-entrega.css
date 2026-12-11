@@ -1,0 +1,96 @@
+/* visor de las fotos de una entrega (galeria, mapa y paneles) */
+
+.fotos-dialog {
+	width: min(860px, calc(100vw - 32px));
+	max-height: calc(100vh - 48px);
+	padding: 0;
+	border: none;
+	border-radius: 14px;
+	background: var(--card, #fff);
+	color: var(--foreground, #1f2937);
+	box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+}
+
+.fotos-dialog::backdrop {
+	background: rgb(0 0 0 / 55%);
+}
+
+.fotos-dialog-header {
+	position: sticky;
+	top: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--border, #e5e7eb);
+	background: inherit;
+}
+
+.fotos-dialog-title {
+	margin: 0;
+	font-size: 1.05rem;
+}
+
+.fotos-dialog-close {
+	width: 40px;
+	height: 40px;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.fotos-dialog-close:hover,
+.fotos-dialog-close:focus-visible {
+	background: var(--secondary, #f1f5f9);
+}
+
+.fotos-dialog-status {
+	margin: 12px 18px 0;
+	color: var(--muted-foreground, #64748b);
+	font-size: 0.9rem;
+}
+
+.fotos-dialog-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+	padding: 12px 18px 18px;
+}
+
+.fotos-dialog-grid a {
+	display: block;
+}
+
+.fotos-dialog-grid img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 10px;
+	border: 1px solid var(--border, #e5e7eb);
+	background: var(--secondary, #f1f5f9);
+}
+
+.fotos-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 4px 10px;
+	border: 1px solid var(--border, #e5e7eb);
+	border-radius: 999px;
+	background: var(--card, #fff);
+	color: var(--primary, #4E7A25);
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.fotos-btn:hover,
+.fotos-btn:focus-visible {
+	background: var(--secondary, #f1f5f9);
+}

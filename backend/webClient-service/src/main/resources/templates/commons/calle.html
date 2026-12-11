@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<body>
+<div th:fragment="calle(title, calles, elemento, query)"
+     class="form-field picker">
+    <span class="form-label">Ingrese únicamente la calle y dirección</span>
+
+    <div class="picker-selected" th:if="${elemento != null}">
+        <span th:text="${elemento.nombre()}">Objeto</span>
+        <button type="submit" name="direccion.id" value="-1" class="picker-clear"
+                th:aria-label="'Cambiar ' + ${#strings.toLowerCase(title)}">x</button>
+    </div>
+
+    <th:block th:if="${elemento == null}">
+        <div class="picker-search">
+            <input type="search" th:name="direccion.nombre" class="form-input" autocomplete="off"
+                   data-autofocus-if-filtered
+                   placeholder="Medrano 2500"
+                   aria-label="Buscar calle y direccion"
+                   th:value="${query.nombre()}" />
+            <button type="submit" th:name="direccion.pag" value="1" class="btn-secondary">Buscar</button>
+        </div>
+
+        <ul class="picker-results">
+            <li th:each="e, iterStat : ${calles}">
+                <button type="submit"
+                        name="direccion.id"
+                        th:value="${iterStat.index}"
+                        class="picker-option"
+                        th:text="${e.nombre()}">Objeto</button>
+            </li>
+        </ul>
+
+        <p class="form-helper" th:if="${#lists.isEmpty(calles)}">Sin resultados.</p>
+    </th:block>
+</div>
+</body>
+</html>

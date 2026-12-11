@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org" th:fragment="layout(title, activePage, content)">
+<head th:replace="~{fragments/head :: head(${title})}"></head>
+<body>
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+<div class="app">
+    <div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+    <main id="main-content" th:replace="${content}">
+        Contenido de la página
+    </main>
+    <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+<th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

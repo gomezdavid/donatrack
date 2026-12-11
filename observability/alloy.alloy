@@ -1,0 +1,97 @@
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+  // por defecto es 1m: asi los contenedores nuevos o recreados empiezan a mandar logs enseguida
+  refresh_interval = "10s"
+}
+
+// cada stream de logs lleva el nombre del servicio del compose y del contenedor,
+// asi en grafana se filtra con {service="donaciones-service"}
+discovery.relabel "logs" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  labels        = { job = "docker" }
+  relabel_rules = discovery.relabel.logs.rules
+  forward_to    = [loki.process.spring.receiver]
+}
+
+// los servicios spring loguean "fecha nivel pid --- [app] [thread] [traceId-spanId] logger : mensaje"
+loki.process "spring" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.match {
+    selector = "{service=~\".+-service\"}"
+
+    // junta el stack trace con la linea del error para que quede en un solo registro
+    stage.multiline {
+      firstline     = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+      max_wait_time = "3s"
+    }
+
+    stage.regex {
+      expression = "^\\S+\\s+(?P<level>TRACE|DEBUG|INFO|WARN|ERROR)\\s"
+    }
+
+    stage.regex {
+      expression = "\\[(?P<trace_id>[0-9a-f]{32})-(?P<span_id>[0-9a-f]{16})\\]"
+    }
+
+    stage.labels {
+      values = { level = "" }
+    }
+
+    // el trace id va como metadata y no como label, si no cada request crearia un stream nuevo
+    stage.structured_metadata {
+      values = {
+        trace_id = "",
+        span_id  = "",
+      }
+    }
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+otelcol.receiver.otlp "apps" {
+  grpc { endpoint = "0.0.0.0:4317" }
+  http { endpoint = "0.0.0.0:4318" }
+  output {
+    traces = [otelcol.processor.batch.apps.input]
+  }
+}
+
+otelcol.processor.batch "apps" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls { insecure = true }
+  }
+}

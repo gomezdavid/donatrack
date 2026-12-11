@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<aside class="dashboard-sidebar" th:fragment="sidebar(activeSection)">
+    <a th:href="@{/}" class="sidebar-brand">
+        <img th:src="@{/assets/donatrack-logo.png}" alt="DonaTrack">
+        <span>DonaTrack</span>
+    </a>
+    <nav class="sidebar-nav" aria-label="Secciones del panel">
+        <a th:href="@{/donante}" class="sidebar-link" th:classappend="${activeSection == 'inicio'} ? ' active'">Inicio</a>
+        <a th:href="@{/donantes}" class="sidebar-link" th:classappend="${activeSection == 'donantes'} ? ' active'">Donantes</a>
+        <a th:href="@{/beneficiarios}" class="sidebar-link" th:classappend="${activeSection == 'beneficiarios'} ? ' active'">Beneficiarios</a>
+        <a th:href="@{/usuarios}" class="sidebar-link" th:classappend="${activeSection == 'usuarios'} ? ' active'">Usuarios</a>
+    </nav>
+    <form th:action="@{/acceso/logout}" method="post" class="logout-form">
+        <button type="submit" class="sidebar-link logout-link">Cerrar sesión</button>
+    </form>
+</aside>
+</html>

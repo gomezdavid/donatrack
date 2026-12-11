@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layouts/public :: layout('Inicio', 'inicio', ~{::main})}">
+<main class="content landing-page">
+    <section class="hero landing-hero">
+        <div class="hero-blobs"><div class="blob blob-green"></div><div class="blob blob-red"></div></div>
+        <p class="hero-eyebrow">DonaTrack</p>
+        <h1 class="hero-title">Gestión y Trazabilidad de Donaciones</h1>
+        <div>
+            <p class="objetivos-label">Objetivos</p>
+            <div class="objetivos">
+                <div class="objetivo"><div class="objetivo-icon">⚡</div><p>Rápida distribución de recursos</p></div>
+                <div class="objetivo"><div class="objetivo-icon">☷</div><p>Organización, registro y monitoreo de donaciones</p></div>
+                <div class="objetivo"><div class="objetivo-icon">✓</div><p>Seguro y transparente</p></div>
+            </div>
+        </div>
+        <div class="scroll-hint">⌄</div>
+    </section>
+    <section class="features-section">
+        <div class="features-grid">
+            <article class="card-panel about-card">
+                <h2 class="card-title">Sobre nosotros</h2>
+                <p class="text-body">DonaTrack es un sistema de software que permite agilizar las donaciones hechas por individuos u organizaciones para personas en situación de vulnerabilidad.</p>
+                <p class="text-body">Somos una solución digital que registra, organiza y monitorea las donaciones, desde su recepción en el depósito hasta su entrega.</p>
+                <p class="text-body">Buscamos mejorar la distribución de recursos y fortalecer la confianza de personas donantes y entidades beneficiarias.</p>
+                <div class="card-footer"><a th:href="@{/acceso}" class="link-arrow">Registrate como donante →</a></div>
+            </article>
+            <section th:if="${donacionesDestacadas != null}"
+                     class="card-panel donations-card" aria-labelledby="donaciones-destacadas">
+                <h2 id="donaciones-destacadas" class="card-title">Donaciones destacadas del último mes</h2>
+                <div class="donation-list">
+                    <article th:each="donacion : ${donacionesDestacadas}" class="donation-item">
+                        <div class="donation-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>
+                        </div>
+                        <div class="donation-info">
+                            <p class="donation-type" th:text="'Donación de: ' + ${donacion.tipo}"></p>
+                            <p class="donation-entity" th:text="${donacion.beneficiario != null ? donacion.beneficiario : 'Sin asignación'}">Sin asignación</p>
+                            <div class="donation-meta">
+                                <span th:if="${donacion.ubicacion != null}" class="meta-item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <th:block th:text="${donacion.ubicacion}">Argentina</th:block>
+                                </span>
+                                <span class="meta-item">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                                    <th:block  th:text="${#temporals.format(donacion.fecha, 'dd MMM yyyy')}"></th:block>
+                                </span>
+                            </div>
+                            <p class="donation-cantidad" th:text="${donacion.descripcion}">500 kg de alimentos</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <!-- top 3 del ultimo ranking mensual: la categoria va junto al nombre, como pide la consigna -->
+            <section th:if="${donantesDestacados != null and !#lists.isEmpty(donantesDestacados.top())}"
+                     class="card-panel destacados-card" aria-labelledby="donantes-destacados">
+                <h2 id="donantes-destacados" class="card-title">Donantes destacados del mes</h2>
+                <p class="text-body" th:if="${donantesDestacados.periodo() != null}"
+                   th:text="'Ranking de misiones cumplidas en ' + ${donantesDestacados.periodo()}">Ranking de misiones cumplidas en 2026-11</p>
+                <ol class="destacados-lista">
+                    <li th:each="d : ${donantesDestacados.top()}" class="donation-item">
+                        <div class="donation-icon destacado-puesto" th:text="${d.puesto()}">1</div>
+                        <div class="donation-info">
+                            <p class="donation-type" th:text="${d.misionesCumplidas()} + (${d.misionesCumplidas() == 1} ? ' misión cumplida' : ' misiones cumplidas')">3 misiones cumplidas</p>
+                            <p class="donation-entity">
+                                <a th:href="@{/donantes/{id}(id=${d.donanteId()})}" th:text="${d.nombre()}">Ana G.</a>
+                            </p>
+                            <span class="status-tag tag-en-linea" data-status="entregado"
+                                  th:if="${d.categoria() != null}" th:text="${d.categoria()}">Colaborador</span>
+                            <p class="donation-cantidad" th:unless="${#lists.isEmpty(d.insignias())}"
+                               th:text="'Insignias: ' + ${#strings.listJoin(d.insignias().![nombre()], ', ')}">Insignias: Primera donación</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+        </div>
+    </section>
+    <style>
+        .destacados-card {
+            grid-column: 1 / -1;
+        }
+
+        .destacados-lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+            gap: 1rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .destacado-puesto {
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .destacados-lista .status-tag {
+            align-self: flex-start;
+            margin-top: 0.25rem;
+        }
+    </style>
+</main>
+</html>
